@@ -125,6 +125,20 @@ h1 span{color:var(--brass)}
 .tc.uniq .cnt{background:#4b4458;color:var(--ink)}
 .tc.off{opacity:.62}
 .tc.jazz.on{border-color:var(--brass-deep);background:#221c12}
+.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:6px;margin:0 0 12px}
+.ih{display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.ico.sm{width:32px;height:32px}
+.ih .who{display:flex;flex-direction:column;min-width:0;width:96px;flex:none;line-height:1.2}
+.ih .who b{font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ih .who span{font-size:.7rem;color:var(--ink-3)}
+.its{display:flex;gap:5px;flex-wrap:wrap;min-width:0}
+.it{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;color:var(--ink-2);background:var(--raise);border:1px solid var(--line);border-radius:6px;padding:2px 7px 2px 2px;max-width:100%}
+.it em{font-style:normal;white-space:nowrap}
+.it.gen{border-style:dashed;color:var(--ink-3);background:transparent}
+.it.gen .iico{opacity:.55}
+.iico{width:22px;height:22px;border-radius:4px;flex:none;object-fit:cover}
+.iico.mono{font-size:.55rem;--cc:var(--ink-3)}
+.items-key{font-size:.72rem;color:var(--ink-3);margin:-6px 0 12px}
 .note{font-size:.78rem;color:var(--ink-3);margin-top:10px}
 .note b{color:var(--brass);font-weight:600}
 
@@ -221,6 +235,7 @@ footer{margin-top:40px;color:var(--ink-3);font-size:.76rem;max-width:760px;line-
     <footer>
       Unofficial fan tool. Data from community trackers (tft.ninja, tftraits) for patch 19.1, December 2026. Values may change with patches.
       Simplifications: K/DA is counted by units, not total star level. Unlock conditions other than level are assumed met. Baron Nashor takes 2 slots and only appears when locked.
+      Items: each comp gets builds for its two highest-cost carries and its main tank. Builds are the most-played items from tactics.tools (patch 19.1, Platinum+), Smeech from tft.ninja. Dashed items are general picks for the role where no match data exists yet. Emblems go on other units when possible so carries keep 3 item slots.
       Jazz text: “For each active trait (except uniques), your team gains bonus Health and Damage Amp.” Jazz champions get 150% more from it.
     </footer>
   </main>
@@ -362,6 +377,136 @@ function iconHTML(u, cls){
   const url = iconUrl(u);
   if (!url) return mono;
   return `<img class="${cls}" src="${url}" alt="" loading="lazy" decoding="async" onerror="this.outerHTML=this.dataset.fb" data-fb='${mono}'>`;
+}
+/* ---------- ITEMS ----------
+   Builds: tactics.tools top items, patch 19.1 Plat+ (Smeech: tft.ninja). Empty/short builds are
+   topped up with general picks for the role and shown as such. Roles are our own read of each kit. */
+const BUILDS_RAW = `
+Elise|tank|
+Gnar|AD|Guinsoo's Rageblade
+Katarina|AD|
+Kayn|AD|Infinity Edge,Sterak's Gage
+Kennen|tank|
+Kobuko|tank|Warmog's Armor,Sterak's Gage
+Lillia|tank|Bloodthirster,Warmog's Armor,Titan's Resolve
+Neeko|AP|Giant Slayer,Striker's Flail,Hextech Gunblade
+Olaf|AD|Kraken's Fury,Infinity Edge,Guinsoo's Rageblade
+Sett|tank|Infinity Edge,Sterak's Gage
+Taric|tank|
+Varus|AD|
+Yunara|AD|
+Ziggs|AP|Rabadon's Deathcap,Striker's Flail,Red Buff
+Zoe|AP|
+Annie|AP|Spear of Shojin,Warmog's Armor,Thief's Gloves
+Ashe|AD|Red Buff,Infinity Edge,Kraken's Fury
+Camille|AD|
+Ezreal|AD|Striker's Flail,Infinity Edge,Spear of Shojin
+Gragas|tank|Titan's Resolve,Warmog's Armor
+Illaoi|tank|Warmog's Armor
+Jax|AD|Spear of Shojin,Bloodthirster,Titan's Resolve
+Karthus|AP|Giant Slayer,Striker's Flail,Rabadon's Deathcap
+Lucian|AD|Spear of Shojin,Last Whisper,Red Buff
+Lulu|util|Spear of Shojin
+Lux|AP|Spear of Shojin
+Nasus|tank|Warmog's Armor,Thief's Gloves
+Qiyana|AD|Edge of Night
+Renata Glasc|util|Hextech Gunblade,Spear of Shojin,Red Buff
+Renekton|tank|Infinity Edge,Sterak's Gage,Bloodthirster
+Samira|AD|Spear of Shojin,Infinity Edge,Last Whisper
+Seraphine|AP|Red Buff,Rabadon's Deathcap,Striker's Flail
+Tristana|AD|Infinity Edge,Guinsoo's Rageblade
+Amumu|tank|Titan's Resolve,Warmog's Armor
+Bard|util|Striker's Flail,Last Whisper,Red Buff
+Braum|tank|Warmog's Armor,Thief's Gloves
+Briar|AD|Titan's Resolve,Kraken's Fury,Sterak's Gage
+Draven|AD|Giant Slayer,Infinity Edge,Spear of Shojin
+Ekko|tank|Warmog's Armor,Thief's Gloves
+Evelynn|AP|Striker's Flail,Spear of Shojin,Hextech Gunblade
+Galio|tank|Warmog's Armor,Thief's Gloves
+K'Sante|tank|Warmog's Armor,Thief's Gloves
+Kai'Sa|AD|Hextech Gunblade,Red Buff,Kraken's Fury
+Malzahar|AP|Striker's Flail,Giant Slayer,Hextech Gunblade
+Senna|AD|Infinity Edge,Last Whisper,Striker's Flail
+Swain|tank|Warmog's Armor,Thief's Gloves
+Syndra|AP|Spear of Shojin,Red Buff
+Tibbers|tank|Warmog's Armor
+Viego|AD|Infinity Edge,Striker's Flail,Edge of Night
+Ahri|AP|Spear of Shojin,Striker's Flail,Rabadon's Deathcap
+Alistar|tank|Warmog's Armor
+Alune|AP|Giant Slayer,Red Buff,Hextech Gunblade
+Aurora|AP|Red Buff,Spear of Shojin,Striker's Flail
+Garen|tank|Sterak's Gage,Warmog's Armor,Thief's Gloves
+Graves|AD|Giant Slayer,Infinity Edge,Last Whisper
+Jhin|AD|Hextech Gunblade,Infinity Edge,Striker's Flail
+Jinx|AD|Guinsoo's Rageblade,Last Whisper,Infinity Edge
+Kayle|AP|Rabadon's Deathcap,Red Buff,Guinsoo's Rageblade
+Leona|tank|Warmog's Armor,Thief's Gloves
+Locke|AD|Hextech Gunblade,Edge of Night,Rabadon's Deathcap
+Mel|AP|Red Buff,Spear of Shojin,Hextech Gunblade
+Shyvana|tank|Warmog's Armor,Titan's Resolve
+Thresh|tank|Warmog's Armor,Titan's Resolve
+Vayne|AD|Kraken's Fury,Guinsoo's Rageblade,Red Buff
+Wukong|tank|Warmog's Armor
+Xayah|AD|Infinity Edge,Giant Slayer,Spear of Shojin
+Yasuo|AD|Giant Slayer,Striker's Flail,Red Buff
+Yone|AD|Sterak's Gage,Titan's Resolve,Last Whisper
+Yorick|tank|Warmog's Armor,Thief's Gloves
+Yuumi|util|Red Buff,Hextech Gunblade,Rabadon's Deathcap
+Zac|tank|Warmog's Armor
+Akali (K/DA)|AD|Sterak's Gage,Infinity Edge,Bloodthirster
+Akali (True Damage)|AD|Edge of Night
+Aphelios|AD|Red Buff,Kraken's Fury,Hextech Gunblade
+Dr. Mundo|tank|Warmog's Armor,Thief's Gloves
+Gwen|AP|Edge of Night,Red Buff,Giant Slayer
+Janna|util|Rabadon's Deathcap,Spear of Shojin,Red Buff
+Lee Sin|AD|Infinity Edge,Bloodthirster,Sterak's Gage
+Miss Fortune|AD|Red Buff,Kraken's Fury,Last Whisper
+Mordekaiser|AD|Guinsoo's Rageblade,Giant Slayer,Titan's Resolve
+Nidalee|AP|Spear of Shojin,Rabadon's Deathcap,Red Buff
+Nunu & Willump|tank|Rabadon's Deathcap,Bloodthirster,Thief's Gloves
+Pyke|AD|Striker's Flail,Giant Slayer,Sterak's Gage
+Rell|tank|Warmog's Armor,Thief's Gloves
+Taliyah|AP|Giant Slayer,Hextech Gunblade,Rabadon's Deathcap
+Teemo|AP|Red Buff,Rabadon's Deathcap,Striker's Flail
+Twisted Fate|AP|Hextech Gunblade,Giant Slayer,Last Whisper
+Vi|AD|Infinity Edge,Titan's Resolve,Guinsoo's Rageblade
+Vladimir|AP|Red Buff,Spear of Shojin,Rabadon's Deathcap
+Zeri|AD|Hextech Gunblade,Spear of Shojin,Striker's Flail
+Baron Nashor|tank|
+Rakan|util|Bloodthirster,Red Buff,Edge of Night
+Smeech|AD|Bloodthirster,Sterak's Gage,Titan's Resolve
+Sona|util|
+`;
+const ROLE_DEFAULTS = {
+  AD:["Infinity Edge","Last Whisper","Giant Slayer"],
+  AP:["Jeweled Gauntlet","Rabadon's Deathcap","Spear of Shojin"],
+  tank:["Warmog's Armor","Bramble Vest","Dragon's Claw"],
+  util:["Spear of Shojin","Protector's Vow","Warmog's Armor"]
+};
+const ROLE_LABEL = {AD:"AD carry", AP:"AP carry", tank:"Tank", util:"Support"};
+const BUILDS = {};
+for (const line of BUILDS_RAW.trim().split("\n")){
+  const [name, role, items] = line.split("|");
+  const real = items ? items.split(",") : [];
+  const list = real.map(n=>({name:n, gen:false}));
+  for (const d of ROLE_DEFAULTS[role]) if (list.length<3 && !real.includes(d)) list.push({name:d, gen:true});
+  BUILDS[name] = {role, items:list};
+}
+const ITEM_IMG = "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_";
+function itemIcon(name){
+  const id = name.replace(/'/g,"").split(/\s+/).map(w=>w[0].toUpperCase()+w.slice(1)).join("");
+  const mono = `<span class="iico mono" aria-hidden="true">${name.replace(/[^A-Z]/g,"").slice(0,2)}</span>`;
+  return `<img class="iico" src="${ITEM_IMG}${id}.png" alt="" loading="lazy" onerror="this.outerHTML=this.dataset.fb" data-fb='${mono}'>`;
+}
+/* 2 carries (highest cost, carry role) + 1 tank get items */
+function itemPlan(team){
+  const byCost = (a,b)=>b.cost-a.cost || (BUILDS[b.name].items.filter(i=>!i.gen).length - BUILDS[a.name].items.filter(i=>!i.gen).length);
+  const carries = team.filter(u=>["AD","AP"].includes(BUILDS[u.name].role)).sort(byCost);
+  const utils = team.filter(u=>BUILDS[u.name].role==="util").sort(byCost);
+  const tanks = team.filter(u=>BUILDS[u.name].role==="tank").sort(byCost);
+  const picks = carries.concat(utils).slice(0,2).map(u=>({u, label: carries.indexOf(u)===0 ? "Main carry · "+ROLE_LABEL[BUILDS[u.name].role] : (BUILDS[u.name].role==="util"?"Support":"Second carry · "+ROLE_LABEL[BUILDS[u.name].role])}));
+  if (tanks[0]) picks.push({u:tanks[0], label:"Main tank"});
+  return picks.map(p=>({...p, items:BUILDS[p.u.name].items}));
 }
 const CONFLICT = {}; // Akali forms are mutually exclusive
 const ak1 = UNITS.find(u=>u.name==="Akali (K/DA)").id, ak2 = UNITS.find(u=>u.name==="Akali (True Damage)").id;
@@ -609,10 +754,11 @@ function tierClass(trait, tier){
   const denom = k>=4 ? k-1 : k;
   return ["bronze","silver","gold"][Math.min(2,Math.floor((tier-1)/denom*3))];
 }
-function assignEmblems(ev){
+function assignEmblems(ev, avoid){
   const holders = {}; const load = {};
+  const busy = u => avoid && avoid.has(u.id) ? 1 : 0;   // keep emblems off item holders when possible
   for (const [t,n] of Object.entries(ev.emb)){
-    const cands = ev.team.filter(u=>!u.traits.includes(t)).sort((a,b)=>(load[a.id]||0)-(load[b.id]||0) || b.cost-a.cost);
+    const cands = ev.team.filter(u=>!u.traits.includes(t)).sort((a,b)=>busy(a)-busy(b) || (load[a.id]||0)-(load[b.id]||0) || b.cost-a.cost);
     for (let k=0;k<n;k++){ const u=cands[k]; (holders[u.id]=holders[u.id]||[]).push(t); load[u.id]=(load[u.id]||0)+1; }
   }
   return holders;
@@ -627,7 +773,14 @@ function renderResults(res){
   document.getElementById("resMeta").textContent=`Level ${S.level}${S.crown?" +1":""} · ${res.N} units · ${jazzLabel} · ${res.explored} distinct boards explored`;
   const wrap=document.createElement("div"); wrap.className="comps";
   res.picked.forEach((c,idx)=>{
-    const ev=c.ev; const holders=assignEmblems(ev);
+    const ev=c.ev; const plan=itemPlan(ev.team);
+    const holders=assignEmblems(ev, new Set(plan.map(p=>p.u.id)));
+    const itemsHTML = plan.length ? `<div class="items">${plan.map(p=>`
+      <div class="ih" style="--cc:var(--c${p.u.cost===7?5:p.u.cost})">
+        ${iconHTML(p.u,"ico sm")}
+        <div class="who"><b>${p.u.name}</b><span>${p.label}</span></div>
+        <div class="its">${p.items.map(it=>`<span class="it${it.gen?" gen":""}" title="${it.name}${it.gen?" (general pick for this role, no match data yet)":""}">${itemIcon(it.name)}<em>${it.name}</em></span>`).join("")}</div>
+      </div>`).join("")}</div>` : "";
     const div=document.createElement("article"); div.className="comp"; div.style.animationDelay=(idx*50)+"ms";
     let jazzHTML="";
     if (ev.jazzTier){
@@ -659,12 +812,13 @@ function renderResults(res){
         <div class="comp-actions"><button class="btn" data-a="lock" type="button">Lock these units</button><button class="btn" data-a="copy" type="button">Copy</button></div>
       </div>
       <div class="units">${unitsHTML}</div>
+      ${itemsHTML}
       <div class="traits">${traitsHTML}</div>
       ${wastedTxt?`<p class="note">No unit can hold: ${wastedTxt} emblem. Swap in a unit without that trait.</p>`:""}
       ${ev.jazzTier?`<p class="note"><b>Jazz ${[2,3,4][ev.jazzTier-1]}</b> counts ${ev.nonUnique} active non-unique traits, Jazz included.</p>`:""}`;
     div.querySelector('[data-a="lock"]').onclick=()=>{ for(const u of ev.team) S.pin[u.id]="lock"; save(); renderPool(); document.getElementById("poolTitle").scrollIntoView({behavior:"smooth"}); };
     div.querySelector('[data-a="copy"]').onclick=(e)=>{
-      const txt = `${sorted.map(u=>u.name+(holders[u.id]?` [${holders[u.id].join(", ")} emblem]`:"")).join(", ")}\nTraits: ${traitList.filter(x=>x.tier).map(x=>`${x.n} ${x.t}`).join(", ")}`;
+      const txt = `${sorted.map(u=>u.name+(holders[u.id]?` [${holders[u.id].join(", ")} emblem]`:"")).join(", ")}\nTraits: ${traitList.filter(x=>x.tier).map(x=>`${x.n} ${x.t}`).join(", ")}${plan.map(p=>`\n${p.u.name}: ${p.items.map(i=>i.name).join(", ")}`).join("")}`;
       navigator.clipboard.writeText(txt).then(()=>{e.target.textContent="Copied"; setTimeout(()=>e.target.textContent="Copy",1400);});
     };
     wrap.appendChild(div);
