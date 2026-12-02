@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set 19 Comp Builder · Jazz &amp; Emblems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#100e14; --rail:#16141c; --raise:#1d1a25; --line:#2b2735; --line-2:#3a3546;
+  --ink:#eeeaf4; --ink-2:#b4aec2; --ink-3:#8a849a;
+  --brass:#e3b55a; --brass-deep:#a97c26; --brass-ink:#1b1408;
+  --lock:#5fd3a0; --ban:#f0707a;
+  --c1:#9aa1aa; --c2:#43c483; --c3:#4aa3ee; --c4:#bc72ee; --c5:#f2b740;
+  --prism:linear-gradient(120deg,#ff7ab6,#ffd36b 30%,#6bf0c8 60%,#7aa8ff 85%,#d07aff);
+  --bronze:#b4743f; --silver:#9eacba; --gold:#e3b23f;
+  --radius:10px;
+  --display:"Bricolage Grotesque", "Schibsted Grotesk", system-ui, sans-serif;
+  --body:"Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark;scrollbar-color:var(--line-2) var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+::selection{background:var(--brass);color:var(--brass-ink)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:10px;border:2px solid var(--bg)}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px;border-radius:6px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+
+.app{display:grid;grid-template-columns:340px 1fr;min-height:100vh}
+.rail{background:var(--rail);border-right:1px solid var(--line);padding:24px 22px 40px;position:sticky;top:0;height:100vh;overflow:auto}
+.main{padding:28px clamp(18px,3vw,44px) 60px;min-width:0}
+
+h1{font:800 1.7rem/1.05 var(--display);letter-spacing:-.02em;margin:0 0 6px}
+h1 span{color:var(--brass)}
+.sub{color:var(--ink-3);font-size:.85rem;margin:0 0 26px}
+.group{margin:0 0 24px}
+.group > .lbl{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-size:.82rem;color:var(--ink-2);margin:0 0 8px;letter-spacing:.01em}
+.lbl small{font-weight:500;color:var(--ink-3)}
+.hint{font-size:.78rem;color:var(--ink-3);margin:7px 0 0;line-height:1.45}
+
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:transparent;border-radius:6px;padding:7px 4px;font-size:.84rem;font-weight:600;color:var(--ink-2);transition:background .15s,color .15s}
+.seg button:hover{color:var(--ink);background:var(--raise)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.seg.jazz button[aria-pressed="true"]{background:var(--brass);color:var(--brass-ink)}
+
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.86rem;color:var(--ink-2);margin:8px 0;cursor:pointer}
+.check input{accent-color:var(--brass);width:16px;height:16px;margin:2px 0 0}
+
+.emblems{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.emb{display:flex;align-items:center;justify-content:space-between;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:3px 3px 3px 9px;font-size:.8rem;color:var(--ink-2);min-height:32px}
+.emb.on{border-color:var(--brass-deep);color:var(--ink);background:#221c12}
+.emb.dis{opacity:.4}
+.emb .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emb .ctl{display:flex;align-items:center;gap:2px;flex:none}
+.emb .ctl button{width:22px;height:22px;border:0;border-radius:5px;background:var(--raise);color:var(--ink-2);font-weight:700;line-height:1;padding:0}
+.emb .ctl button:hover:not(:disabled){background:var(--line-2);color:var(--ink)}
+.emb .ctl button:disabled{opacity:.35;cursor:default}
+.emb .n{min-width:14px;text-align:center;font-weight:700;color:var(--brass)}
+.emb-head{grid-column:1/-1;font-size:.72rem;font-weight:600;color:var(--ink-3);margin:8px 0 2px;text-transform:uppercase;letter-spacing:.06em}
+.emb-head:first-child{margin-top:0}
+
+.go{width:100%;border:0;border-radius:10px;background:var(--brass);color:var(--brass-ink);font:700 1rem var(--display);padding:13px;margin-top:4px;box-shadow:0 6px 18px -8px rgba(227,181,90,.55);transition:transform .12s,filter .15s}
+.go:hover{filter:brightness(1.07)}
+.go:active{transform:translateY(1px)}
+.go:disabled{opacity:.6;cursor:wait}
+.textbtn{border:0;background:none;color:var(--ink-3);font-size:.78rem;padding:0;text-decoration:underline;text-underline-offset:3px}
+.textbtn:hover{color:var(--ink)}
+
+/* results */
+.res-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 14px}
+.res-head h2{font:700 1.25rem var(--display);margin:0;letter-spacing:-.01em}
+.res-meta{color:var(--ink-3);font-size:.84rem}
+.empty{border:1px dashed var(--line-2);border-radius:var(--radius);padding:34px 28px;color:var(--ink-2);max-width:640px}
+.empty strong{color:var(--ink)}
+.err{border:1px solid #5a2a31;background:#22141a;color:#ffc6cc;border-radius:var(--radius);padding:14px 18px;margin-bottom:16px;font-size:.9rem}
+
+.comps{display:flex;flex-direction:column;gap:14px}
+.comp{background:var(--rail);border:1px solid var(--line);border-radius:14px;padding:18px 20px 16px;animation:rise .45s cubic-bezier(.16,1,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.comp{animation:none}}
+.comp-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.rank{font:800 1.5rem/1 var(--display);color:var(--ink-3);width:34px}
+.comp:first-child .rank{color:var(--brass)}
+.stat{display:flex;flex-direction:column;line-height:1.15}
+.stat b{font:700 1.15rem var(--display)}
+.stat span{font-size:.72rem;color:var(--ink-3)}
+.jazzread{margin-left:auto;display:flex;gap:16px;align-items:center;background:#221c12;border:1px solid #4a3a1c;border-radius:10px;padding:7px 14px}
+.jazzread .stat b{color:var(--brass)}
+.jazzread .stat span{color:#c9b089}
+.comp-actions{display:flex;gap:6px}
+.btn{border:1px solid var(--line-2);background:var(--raise);border-radius:8px;padding:6px 11px;font-size:.8rem;font-weight:600;color:var(--ink-2);transition:background .15s,color .15s,border-color .15s}
+.btn:hover{color:var(--ink);border-color:var(--ink-3)}
+
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin-bottom:12px}
+.unit{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px 8px 13px;min-height:62px;overflow:hidden}
+.unit::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--cc)}
+.unit .nm{font-weight:700;font-size:.88rem;display:flex;justify-content:space-between;gap:6px}
+.unit .nm i{font-style:normal;color:var(--cc);font-size:.75rem;font-weight:700}
+.unit .tr{font-size:.72rem;color:var(--ink-3);line-height:1.3;margin-top:2px}
+.unit .emblem-on{display:block;margin-top:4px;font-size:.7rem;color:var(--brass);font-weight:600}
+.unit.locked{border-color:#2f5e4a}
+.unit.c7::before{background:var(--prism)}
+
+.traits{display:flex;flex-wrap:wrap;gap:5px}
+.tc{display:inline-flex;align-items:center;gap:6px;border-radius:7px;padding:3px 9px 3px 4px;font-size:.78rem;font-weight:600;background:var(--raise);border:1px solid var(--line);color:var(--ink-2)}
+.tc .cnt{min-width:20px;height:20px;border-radius:5px;display:grid;place-items:center;font-size:.74rem;font-weight:800;background:var(--line);color:var(--ink-2)}
+.tc .bp{font-weight:500;color:var(--ink-3);font-size:.72rem}
+.tc .bp b{color:var(--ink);font-weight:700}
+.tc.bronze .cnt{background:var(--bronze);color:#1a0f06}
+.tc.silver .cnt{background:var(--silver);color:#0f141a}
+.tc.gold .cnt{background:var(--gold);color:#1a1204}
+.tc.prism .cnt{background:var(--prism);color:#14101c}
+.tc.on{color:var(--ink);border-color:var(--line-2)}
+.tc.uniq .cnt{background:#4b4458;color:var(--ink)}
+.tc.off{opacity:.62}
+.tc.jazz.on{border-color:var(--brass-deep);background:#221c12}
+.note{font-size:.78rem;color:var(--ink-3);margin-top:10px}
+.note b{color:var(--brass);font-weight:600}
+
+/* pool */
+.pool{margin-top:42px;border-top:1px solid var(--line);padding-top:24px}
+.pool-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.pool-head h2{font:700 1.1rem var(--display);margin:0}
+.pool-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search{background:var(--bg);border:1px solid var(--line-2);border-radius:8px;padding:7px 11px;width:220px;font-size:.86rem}
+.search::placeholder{color:var(--ink-3)}
+.legend{font-size:.8rem;color:var(--ink-3);margin:0 0 14px}
+.legend b.l{color:var(--lock)} .legend b.b{color:var(--ban)}
+.costrow{display:grid;grid-template-columns:52px 1fr;gap:10px;margin-bottom:10px;align-items:start}
+.costrow > span{font:700 .82rem var(--display);color:var(--cc);padding-top:7px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.pc{border:1px solid var(--line);background:var(--rail);border-radius:7px;padding:5px 10px;font-size:.8rem;font-weight:600;color:var(--ink-2);display:inline-flex;gap:6px;align-items:center;transition:border-color .12s,color .12s,background .12s}
+.pc:hover{color:var(--ink);border-color:var(--ink-3)}
+.pc small{font-weight:500;color:var(--ink-3);font-size:.68rem}
+.pc.locked{border-color:var(--lock);color:var(--lock);background:#12241c}
+.pc.banned{border-color:#6a2f36;color:var(--ban);text-decoration:line-through;background:#1f1215}
+.pc.na{opacity:.38}
+.pc .dot{width:6px;height:6px;border-radius:50%;background:var(--cc);flex:none}
+.pc.c7 .dot{background:var(--prism)}
+
+footer{margin-top:40px;color:var(--ink-3);font-size:.76rem;max-width:760px;line-height:1.55}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  .jazzread{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="Comp settings">
+    <h1>Set 19 <span>Comp Builder</span></h1>
+    <p class="sub">Prismatic Tour · patch 19.1 data · finds boards that turn on the most traits</p>
+
+    <div class="group">
+      <div class="lbl">Level <small id="slotNote"></small></div>
+      <div class="seg" id="level" role="group" aria-label="Level"></div>
+      <label class="check"><input type="checkbox" id="crown"> +1 team slot (Tactician's Crown / spatula augment)</label>
+    </div>
+
+    <div class="group">
+      <div class="lbl">Jazz</div>
+      <div class="seg jazz" id="jazz" role="group" aria-label="Jazz"></div>
+      <p class="hint" id="jazzHint"></p>
+    </div>
+
+    <div class="group">
+      <div class="lbl">Goal</div>
+      <div class="seg" id="goal" role="group" aria-label="Goal"></div>
+      <p class="hint" id="goalHint"></p>
+    </div>
+
+    <div class="group">
+      <div class="lbl">Highest unit cost</div>
+      <div class="seg" id="maxcost" role="group" aria-label="Highest unit cost"></div>
+      <label class="check"><input type="checkbox" id="unlockables" checked> Include unlockable units (level gates still apply)</label>
+    </div>
+
+    <div class="group">
+      <div class="lbl">Emblems <button class="textbtn" id="clearEmb" type="button">Clear</button></div>
+      <div class="emblems" id="emblems"></div>
+      <p class="hint">Each emblem gives +1 to its trait, placed on a unit that doesn't already have it.</p>
+    </div>
+
+    <button class="go" id="go" type="button">Build comps</button>
+  </aside>
+
+  <main class="main">
+    <div class="res-head">
+      <h2 id="resTitle">Comps</h2>
+      <span class="res-meta" id="resMeta"></span>
+    </div>
+    <div id="results">
+      <div class="empty"><strong>Pick a level, Jazz option and any emblems, then press Build comps.</strong><br>Lock champions you already hold in the pool below and the builder fills the rest of the board around them.</div>
+    </div>
+
+    <section class="pool" aria-labelledby="poolTitle">
+      <div class="pool-head">
+        <h2 id="poolTitle">Champion pool</h2>
+        <div class="pool-tools">
+          <input class="search" id="search" type="search" placeholder="Filter by name or trait">
+          <button class="textbtn" id="clearPool" type="button">Reset locks &amp; bans</button>
+        </div>
+      </div>
+      <p class="legend">Click once to <b class="l">lock</b> (always in the comp), again to <b class="b">ban</b>, again to reset. Faded units can't be fielded with your current settings.</p>
+      <div id="pool"></div>
+    </section>
+
+    <footer>
+      Unofficial fan tool. Data from community trackers (tft.ninja, tftraits) for patch 19.1, December 2026. Values may change with patches.
+      Simplifications: K/DA is counted by units, not total star level. Unlock conditions other than level are assumed met. Baron Nashor takes 2 slots and only appears when locked.
+      Jazz text: “For each active trait (except uniques), your team gains bonus Health and Damage Amp.” Jazz champions get 150% more from it.
+    </footer>
+  </main>
+</div>
+
+<script>
+/* ---------- DATA (Set 19, patch 19.1) ---------- */
+const RAW = `
+Elise|1|Ionic Spark,Frontman|
+Gnar|1|Pentakill,Trickshot|
+Katarina|1|Classical,Slayer|
+Kayn|1|Heartsteel,Slayer|
+Kennen|1|True Damage,Bodyguard|
+Kobuko|1|Hyperpop,Frontman|U
+Lillia|1|K/DA,Bodyguard|
+Neeko|1|K/DA,Encore,Prodigy|
+Olaf|1|Pentakill,Rock,Juggernaut|
+Sett|1|Heartsteel,Frontman|
+Taric|1|Beach Pop,Juggernaut|
+Varus|1|Rock,Encore|
+Yunara|1|Ionic Spark,Swiftstriker|
+Ziggs|1|Hyperpop,Arcanist,Swiftstriker|
+Zoe|1|Beach Pop,Arcanist|
+Annie|2|Ionic Spark,Arcanist,Juggernaut|
+Ashe|2|Beach Pop,Swiftstriker|U
+Camille|2|Rock,Slayer|
+Ezreal|2|Heartsteel,Encore|
+Gragas|2|K/DA,Juggernaut|
+Illaoi|2|Illbeats,Frontman|
+Jax|2|EDM,Bodyguard,Swiftstriker|
+Karthus|2|Pentakill,Arcanist|
+Lucian|2|Jazz,Hitmaker,Encore|
+Lulu|2|Hyperpop,Choreographer|U
+Lux|2|Ionic Spark,Prodigy|
+Nasus|2|Classical,Bodyguard|U
+Qiyana|2|True Damage,Renegade|
+Renata Glasc|2|Classical,Choreographer|U
+Renekton|2|Beach Pop,Frontman|
+Samira|2|Classical,Renegade,Trickshot|U
+Seraphine|2|Indie|U
+Tristana|2|Hyperpop,Hitmaker|U
+Amumu|3|Emo|
+Bard|3|Jazz,Swiftstriker|
+Braum|3|Illbeats,Juggernaut|
+Briar|3|Ionic Spark,Slayer|
+Draven|3|Illbeats,Trickshot|
+Ekko|3|True Damage,Juggernaut,Prodigy|
+Evelynn|3|K/DA,Renegade|U
+Galio|3|Jazz,Frontman|U7
+K'Sante|3|Heartsteel,Bodyguard|
+Kai'Sa|3|K/DA,Trickshot|
+Malzahar|3|Composer,Prodigy|
+Senna|3|True Damage,Hitmaker|
+Swain|3|Rock,Arcanist,Frontman|
+Syndra|3|Beach Pop,Choreographer|U
+Tibbers|3|Ionic Spark,Bodyguard|U
+Viego|3|Pentakill,Choreographer,Slayer|
+Ahri|4|K/DA,Choreographer|
+Alistar|4|Country|U7
+Alune|4|Heartsteel,Manager,Prodigy|U7
+Aurora|4|Ionic Spark,Renegade|
+Garen|4|Synthwave,Choreographer|
+Graves|4|Beach Pop,Renegade|
+Jhin|4|Classical,Encore|
+Jinx|4|Ionic Spark,Hitmaker|U7
+Kayle|4|Pentakill,Swiftstriker|U7
+Leona|4|K/DA,Bodyguard,Manager|
+Locke|4|Rock,Swiftstriker|
+Mel|4|R&B,Arcanist|
+Shyvana|4|Ionic Spark,Frontman|
+Thresh|4|Classical,Frontman|U
+Vayne|4|Rock,Trickshot|U7
+Wukong|4|Gu Feng|U
+Xayah|4|Gu Feng,Hitmaker|
+Yasuo|4|True Damage,Slayer|U7
+Yone|4|Heartsteel,Slayer|
+Yorick|4|Pentakill,Juggernaut|
+Yuumi|4|Illbeats,Encore|
+Zac|4|Beach Pop,Juggernaut|U7
+Akali (K/DA)|5|K/DA|U
+Akali (True Damage)|5|True Damage,Freestyle|U
+Aphelios|5|Heartsteel|U
+Dr. Mundo|5|Record Mogul,Manager|
+Gwen|5|Ionic Spark,Melodic Heart|U
+Janna|5|Windblessed,Gu Feng,Prodigy|U
+Lee Sin|5|Gu Feng|U
+Miss Fortune|5|8-Bit,Hitmaker|
+Mordekaiser|5|Pentakill|U
+Nidalee|5|Mariachi,Choreographer|
+Nunu & Willump|5|Disco,Frontman|
+Pyke|5|Rock,Renegade|U7
+Rell|5|R&B,Beat Master|
+Taliyah|5|Beach Pop,Encore|U
+Teemo|5|Hyperpop,Hype Man|U
+Twisted Fate|5|Tango,Trickshot|
+Vi|5|EDM,Juggernaut|
+Vladimir|5|Classical,Arcanist|U8
+Zeri|5|Goth,Swiftstriker|
+Baron Nashor|7|One Monster Band|U
+Rakan|7|Boy Band,Choreographer|U8
+Smeech|7|Jazz,Slayer|U9
+Sona|7|Producer,Collab|U10
+`;
+
+const ORIGINS = {"Beach Pop":[3,5],"Classical":[2,4,6],"EDM":[2],"Gu Feng":[2,3,4],"Heartsteel":[1,3,5,7],"Hyperpop":[2,3,4,5],"Illbeats":[2,3,4],"Ionic Spark":[3,5,7,10],"Jazz":[2,3,4],"K/DA":[3,5,7,10,13,15,21],"Pentakill":[3,5,7],"R&B":[1,2],"Rock":[3,4,5,7],"True Damage":[3,5]};
+const CLASSES = {"Arcanist":[2,4,6],"Bodyguard":[2,4,6],"Choreographer":[2,3,4,5],"Collab":[3,5],"Encore":[2,4],"Frontman":[2,4,6],"Hitmaker":[2,4],"Juggernaut":[2,4,6],"Manager":[2,3,4],"Prodigy":[2,3,4,5],"Renegade":[2,3,4,5],"Slayer":[2,4,6],"Swiftstriker":[2,3,4,5],"Trickshot":[2,3,4]};
+const UNIQUES = ["8-Bit","Beat Master","Boy Band","Composer","Country","Disco","Emo","Freestyle","Goth","Hype Man","Indie","Mariachi","Melodic Heart","One Monster Band","Producer","Record Mogul","Synthwave","Tango","Windblessed"];
+const JAZZ_VALUES = [[1,1],[1.5,1.5],[2,1.75]]; // [Health %, Damage Amp %] per active non-unique trait, Jazz 2/3/4
+const JAZZ_UNIT_MULT = 2.5; // Jazz champions gain 150% increased
+
+const TRAITS = {};
+for (const [k,v] of Object.entries(ORIGINS)) TRAITS[k] = {bp:v, unique:false, kind:"origin"};
+for (const [k,v] of Object.entries(CLASSES)) TRAITS[k] = {bp:v, unique:false, kind:"class"};
+for (const k of UNIQUES) TRAITS[k] = {bp:[1], unique:true, kind:"unique"};
+
+const UNITS = RAW.trim().split("\n").map((line,i)=>{
+  const [name,cost,traits,flag] = line.split("|");
+  const lvl = flag && flag.length>1 ? +flag.slice(1) : 0;
+  return {id:i, name, cost:+cost, traits:traits.split(","), unlock:!!flag, minLevel:lvl, slots: name==="Baron Nashor"?2:1};
+});
+const CONFLICT = {}; // Akali forms are mutually exclusive
+const ak1 = UNITS.find(u=>u.name==="Akali (K/DA)").id, ak2 = UNITS.find(u=>u.name==="Akali (True Damage)").id;
+CONFLICT[ak1]=ak2; CONFLICT[ak2]=ak1;
+
+/* ---------- STATE ---------- */
+const DEFAULTS = {level:9, crown:false, jazz:"2", goal:"wide", maxcost:7, unlockables:true, emblems:{}, pin:{}};
+let stored = {};
+try { stored = JSON.parse(localStorage.getItem("tft19-builder")||"{}"); } catch(e) {}
+let S = Object.assign({}, DEFAULTS, stored);
+S.emblems = Object.assign({}, S.emblems); S.pin = Object.assign({}, S.pin);
+const save = ()=>{ try { localStorage.setItem("tft19-builder", JSON.stringify(S)); } catch(e) {} };
+
+/* ---------- CONTROLS ---------- */
+function seg(id, options, key, onChange){
+  const el = document.getElementById(id); el.innerHTML="";
+  for (const [val,label] of options){
+    const b = document.createElement("button"); b.type="button"; b.textContent=label;
+    b.setAttribute("aria-pressed", String(String(S[key])===String(val)));
+    b.onclick=()=>{ S[key] = typeof DEFAULTS[key]==="number" ? +val : val; save(); seg(id,options,key,onChange); onChange&&onChange(); };
+    el.appendChild(b);
+  }
+}
+const JAZZ_HINTS = {
+  off:"No Jazz units or Jazz emblem. Comps still go wide on traits.",
+  any:"Picks whatever Jazz count gives the biggest bonus, or none if traits win out.",
+  "2":"Exactly 2 Jazz (units + emblems). Every active non-unique trait gives +1% HP and +1% Damage Amp.",
+  "3":"Exactly 3 Jazz. +1.5% HP and +1.5% Damage Amp per active non-unique trait.",
+  "4":"All 4 Jazz. +2% HP and +1.75% Damage Amp per active non-unique trait. Smeech needs level 9."
+};
+const GOAL_HINTS = {
+  wide:"Most active traits. Best when Jazz is on, since each active trait adds to the Jazz bonus.",
+  balanced:"Many traits, but higher breakpoints are worth more.",
+  deep:"Fewer traits at higher breakpoints."
+};
+function renderControls(){
+  seg("level", [[6,"6"],[7,"7"],[8,"8"],[9,"9"],[10,"10"]], "level", refresh);
+  seg("jazz", [["off","Exclude"],["any","Best"],["2","2"],["3","3"],["4","4"]], "jazz", refresh);
+  seg("goal", [["wide","Wide"],["balanced","Balanced"],["deep","Deep"]], "goal", refresh);
+  seg("maxcost", [[3,"≤3"],[4,"≤4"],[5,"≤5"],[7,"7"]], "maxcost", refresh);
+  document.getElementById("crown").checked = S.crown;
+  document.getElementById("unlockables").checked = S.unlockables;
+}
+function refresh(){
+  document.getElementById("jazzHint").textContent = JAZZ_HINTS[S.jazz];
+  document.getElementById("goalHint").textContent = GOAL_HINTS[S.goal];
+  document.getElementById("slotNote").textContent = teamSize()+" units on board";
+  renderEmblems(); renderPool();
+}
+const teamSize = ()=> S.level + (S.crown?1:0);
+document.getElementById("crown").onchange=e=>{S.crown=e.target.checked;save();refresh();};
+document.getElementById("unlockables").onchange=e=>{S.unlockables=e.target.checked;save();refresh();};
+
+function renderEmblems(){
+  const el = document.getElementById("emblems"); el.innerHTML="";
+  const block = (title, names)=>{
+    const h=document.createElement("div"); h.className="emb-head"; h.textContent=title; el.appendChild(h);
+    for (const t of names){
+      const n = S.emblems[t]||0;
+      const dis = t==="Jazz" && S.jazz==="off";
+      const row=document.createElement("div"); row.className="emb"+(n&&!dis?" on":"")+(dis?" dis":"");
+      row.innerHTML=`<span class="name" title="${t}">${t}</span><span class="ctl"><button type="button" aria-label="Remove ${t} emblem" ${!n||dis?"disabled":""}>−</button><span class="n">${n||""}</span><button type="button" aria-label="Add ${t} emblem" ${n>=3||dis?"disabled":""}>+</button></span>`;
+      const [minus,,plus] = row.querySelector(".ctl").children;
+      minus.onclick=()=>{S.emblems[t]=Math.max(0,n-1); if(!S.emblems[t]) delete S.emblems[t]; save(); renderEmblems();};
+      plus.onclick=()=>{S.emblems[t]=Math.min(3,n+1); save(); renderEmblems();};
+      el.appendChild(row);
+    }
+  };
+  block("Origins", Object.keys(ORIGINS));
+  block("Classes", Object.keys(CLASSES));
+}
+document.getElementById("clearEmb").onclick=()=>{S.emblems={};save();renderEmblems();};
+
+/* ---------- POOL ---------- */
+function eligible(u){
+  if (u.cost > S.maxcost) return false;
+  if (u.minLevel && u.minLevel > S.level) return false;
+  if (u.unlock && !S.unlockables) return false;
+  if (S.jazz==="off" && u.traits.includes("Jazz")) return false;
+  return true;
+}
+function renderPool(){
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const el = document.getElementById("pool"); el.innerHTML="";
+  for (const c of [1,2,3,4,5,7]){
+    const list = UNITS.filter(u=>u.cost===c && (!q || u.name.toLowerCase().includes(q) || u.traits.some(t=>t.toLowerCase().includes(q))));
+    if (!list.length) continue;
+    const row=document.createElement("div"); row.className="costrow"; row.style.setProperty("--cc", c===7?"#d8a6ff":`var(--c${c})`);
+    row.innerHTML=`<span>${c}-cost</span><div class="chips"></div>`;
+    const chips=row.querySelector(".chips");
+    for (const u of list){
+      const st=S.pin[u.id];
+      const b=document.createElement("button"); b.type="button";
+      b.className="pc"+(c===7?" c7":"")+(st==="lock"?" locked":"")+(st==="ban"?" banned":"")+(!eligible(u)&&st!=="lock"?" na":"");
+      b.style.setProperty("--cc", `var(--c${c===7?5:c})`);
+      const gate = u.minLevel?` · Lv${u.minLevel}`:"";
+      b.title = u.traits.join(", ")+(u.unlock?" · unlockable"+gate:"");
+      b.innerHTML=`<span class="dot"></span>${u.name}<small>${u.traits.filter(t=>!TRAITS[t].unique).join(" · ")||u.traits[0]}</small>`;
+      b.setAttribute("aria-pressed", st==="lock"?"true":"false");
+      b.onclick=()=>{ const cur=S.pin[u.id]; if(!cur) S.pin[u.id]="lock"; else if(cur==="lock") S.pin[u.id]="ban"; else delete S.pin[u.id];
+        if (S.pin[u.id]==="lock" && CONFLICT[u.id]!==undefined && S.pin[CONFLICT[u.id]]==="lock") delete S.pin[CONFLICT[u.id]];
+        save(); renderPool(); };
+      chips.appendChild(b);
+    }
+    el.appendChild(row);
+  }
+}
+document.getElementById("search").oninput=renderPool;
+document.getElementById("clearPool").onclick=()=>{S.pin={};save();renderPool();};
+
+/* ---------- EVALUATION ---------- */
+function tierOf(trait, n){ const bp=TRAITS[trait].bp; let t=0; for(const b of bp) if(n>=b) t++; return t; }
+function evaluate(ids){
+  const team = ids.map(i=>UNITS[i]);
+  const counts = {};
+  for (const u of team) for (const t of u.traits) counts[t]=(counts[t]||0)+1;
+  const emb = {}, wasted = {};
+  for (const [t,n] of Object.entries(S.emblems)){
+    if (!n || (t==="Jazz" && S.jazz==="off")) continue;
+    const holders = team.filter(u=>!u.traits.includes(t)).length;
+    const eff = Math.min(n, holders);
+    emb[t]=eff; if (eff<n) wasted[t]=n-eff;
+    counts[t]=(counts[t]||0)+eff;
+  }
+  let active=0, nonUnique=0, tierSum=0, depth=0;
+  for (const [t,n] of Object.entries(counts)){
+    const tier = tierOf(t,n); if(!tier) continue;
+    active++; if(!TRAITS[t].unique){ nonUnique++; tierSum+=tier; depth += TRAITS[t].bp[tier-1]; }
+  }
+  const jazzCount = counts["Jazz"]||0, jazzTier = tierOf("Jazz", jazzCount);
+  return {team, counts, emb, wasted, active, nonUnique, tierSum, depth, jazzCount, jazzTier,
+    cost: team.reduce((a,u)=>a+u.cost,0)};
+}
+function score(ev){ return scoreParts(ev.nonUnique, ev.active-ev.nonUnique, ev.tierSum, ev.depth, ev.cost, ev.jazzCount, ev.jazzTier); }
+function scoreParts(nonUnique, uniq, tierSum, depth, cost, jazzCount, jazzTier){
+  let s;
+  if (S.goal==="wide") s = nonUnique*100 + tierSum*12 + uniq*6;
+  else if (S.goal==="balanced") s = nonUnique*60 + tierSum*35 + depth*4;
+  else s = nonUnique*20 + tierSum*40 + depth*12;
+  s += cost*1.2;                                   // prefer stronger units on ties
+  const need = NEED[S.jazz]||0;
+  if (need && jazzCount !== need) s -= 5000*Math.abs(need-jazzCount);
+  if (jazzTier) s += nonUnique*JAZZ_VALUES[jazzTier-1][0]*40; // real Jazz payoff
+  return s;
+}
+const NEED = {"2":2,"3":3,"4":4};
+
+/* fast numeric scorer used inside the search loop */
+const TNAMES = Object.keys(TRAITS), TIDX = Object.fromEntries(TNAMES.map((t,i)=>[t,i]));
+const TBP = TNAMES.map(t=>TRAITS[t].bp), TUNI = TNAMES.map(t=>TRAITS[t].unique);
+const UT = UNITS.map(u=>u.traits.map(t=>TIDX[t]));
+const JAZZ_I = TIDX["Jazz"];
+const CNT = new Int16Array(TNAMES.length);
+let EMB = new Int16Array(TNAMES.length), EMB_LIST = [];
+function prepEmblems(){
+  EMB = new Int16Array(TNAMES.length); EMB_LIST=[];
+  for (const [t,n] of Object.entries(S.emblems)){ if(!n || (t==="Jazz"&&S.jazz==="off")) continue; EMB[TIDX[t]]=n; EMB_LIST.push(TIDX[t]); }
+}
+function fastScore(ids){
+  CNT.fill(0); let cost=0;
+  for (const i of ids){ cost+=UNITS[i].cost; for (const t of UT[i]) CNT[t]++; }
+  const n = ids.length;
+  for (const t of EMB_LIST){ CNT[t] += Math.min(EMB[t], n - CNT[t]); }
+  let nonUnique=0, uniq=0, tierSum=0, depth=0;
+  for (let t=0;t<CNT.length;t++){
+    const c=CNT[t]; if(!c) continue; const bp=TBP[t]; let tier=0; while(tier<bp.length && c>=bp[tier]) tier++;
+    if(!tier) continue; if(TUNI[t]) uniq++; else { nonUnique++; tierSum+=tier; depth+=bp[tier-1]; }
+  }
+  const jc=CNT[JAZZ_I]; let jt=0; while(jt<3 && jc>=TBP[JAZZ_I][jt]) jt++;
+  return scoreParts(nonUnique, uniq, tierSum, depth, cost, jc, jt);
+}
+
+/* ---------- SEARCH (simulated annealing, many restarts) ---------- */
+function search(){
+  const N = teamSize();
+  const locked = UNITS.filter(u=>S.pin[u.id]==="lock").map(u=>u.id);
+  const lockSlots = locked.reduce((a,i)=>a+UNITS[i].slots,0);
+  const free = N - lockSlots;
+  if (free < 0) return {error:`You locked ${lockSlots} slots but the board only has ${N}. Unlock some champions.`};
+  const pool = UNITS.filter(u=>eligible(u) && u.slots===1 && S.pin[u.id]!=="ban" && S.pin[u.id]!=="lock" && !(CONFLICT[u.id]!==undefined && locked.includes(CONFLICT[u.id]))).map(u=>u.id);
+  if (pool.length < free) return {error:"Not enough eligible champions. Loosen the cost limit or remove some bans."};
+  const need = {"2":2,"3":3,"4":4}[S.jazz]||0;
+  const jazzAvail = pool.filter(i=>UNITS[i].traits.includes("Jazz")).length + locked.filter(i=>UNITS[i].traits.includes("Jazz")).length + (S.emblems.Jazz||0);
+  if (need && jazzAvail < need){
+    const missing = UNITS.filter(u=>u.traits.includes("Jazz") && !eligible(u)).map(u=>u.name+(u.minLevel?` (Lv${u.minLevel})`:"")).join(", ");
+    return {error:`Jazz ${need} needs ${need} Jazz sources but only ${jazzAvail} are available. ${missing?"Not available right now: "+missing+". ":""}Add a Jazz emblem, raise the level or cost limit, or pick a lower Jazz goal.`};
+  }
+  const conflictOK = (set, c)=> CONFLICT[c]===undefined || !set.has(CONFLICT[c]);
+  prepEmblems();
+  const found = new Map();
+  const RESTARTS = 70, ITERS = 2600;
+  for (let r=0;r<RESTARTS;r++){
+    // random start
+    const shuffled = pool.slice().sort(()=>Math.random()-.5);
+    const cur = []; const inSet = new Set(locked);
+    for (const c of shuffled){ if(cur.length>=free) break; if(conflictOK(inSet,c)){cur.push(c); inSet.add(c);} }
+    if (free===0){ const ev=evaluate(locked); found.set("L",{ids:locked.slice(),ev,s:score(ev)}); break; }
+    let curS = fastScore(locked.concat(cur));
+    let best = cur.slice(), bestS = curS;
+    let T = 90;
+    for (let it=0; it<ITERS; it++){
+      const i = Math.floor(Math.random()*free);
+      const c = pool[Math.floor(Math.random()*pool.length)];
+      if (inSet.has(c)) continue;
+      const old = cur[i]; inSet.delete(old);
+      if (!conflictOK(inSet,c)){ inSet.add(old); continue; }
+      cur[i]=c; inSet.add(c);
+      const s = fastScore(locked.concat(cur));
+      if (s>=curS || Math.random() < Math.exp((s-curS)/T)){ curS=s; if(s>bestS){bestS=s;best=cur.slice();} }
+      else { inSet.delete(c); cur[i]=old; inSet.add(old); }
+      T = Math.max(1.5, T*0.9985);
+    }
+    // hill-climb polish: try every single swap until no improvement
+    let improved=true; const bset=new Set(locked.concat(best));
+    while(improved){ improved=false;
+      for (let i=0;i<free;i++) for (const c of pool){
+        if (bset.has(c)) continue; const old=best[i]; bset.delete(old);
+        if (!conflictOK(bset,c)){ bset.add(old); continue; }
+        best[i]=c; const s=fastScore(locked.concat(best));
+        if (s>bestS+1e-9){ bestS=s; bset.add(c); improved=true; } else { best[i]=old; bset.add(old); }
+      }
+    }
+    const ids = locked.concat(best);
+    const key = ids.slice().sort((a,b)=>a-b).join(",");
+    if (!found.has(key)) found.set(key,{ids, ev:evaluate(ids), s:bestS});
+  }
+  // pick diverse top results (differ by at least 2 units)
+  const all = [...found.values()].sort((a,b)=>b.s-a.s);
+  const picked = [];
+  for (const c of all){
+    const set = new Set(c.ids);
+    if (picked.every(p=>p.ids.filter(x=>!set.has(x)).length>=2)) picked.push(c);
+    if (picked.length>=6) break;
+  }
+  return {picked, N, explored: found.size};
+}
+
+/* ---------- RENDER RESULTS ---------- */
+function tierClass(trait, tier){
+  const info=TRAITS[trait]; if(info.unique) return "uniq";
+  const k=info.bp.length;
+  if (k===1) return "gold";
+  if (k===2) return tier===1?"bronze":"gold";
+  if (tier===k && k>=4) return "prism";
+  const denom = k>=4 ? k-1 : k;
+  return ["bronze","silver","gold"][Math.min(2,Math.floor((tier-1)/denom*3))];
+}
+function assignEmblems(ev){
+  const holders = {}; const load = {};
+  for (const [t,n] of Object.entries(ev.emb)){
+    const cands = ev.team.filter(u=>!u.traits.includes(t)).sort((a,b)=>(load[a.id]||0)-(load[b.id]||0) || b.cost-a.cost);
+    for (let k=0;k<n;k++){ const u=cands[k]; (holders[u.id]=holders[u.id]||[]).push(t); load[u.id]=(load[u.id]||0)+1; }
+  }
+  return holders;
+}
+function fmt(x){ return (Math.round(x*100)/100).toString(); }
+function renderResults(res){
+  const el=document.getElementById("results");
+  document.getElementById("resMeta").textContent="";
+  if (res.error){ el.innerHTML=`<div class="err">${res.error}</div>`; return; }
+  if (!res.picked.length){ el.innerHTML=`<div class="empty">No comps found. Try loosening the settings.</div>`; return; }
+  const jazzLabel = {off:"no Jazz",any:"best Jazz","2":"Jazz 2","3":"Jazz 3","4":"Jazz 4"}[S.jazz];
+  document.getElementById("resMeta").textContent=`Level ${S.level}${S.crown?" +1":""} · ${res.N} units · ${jazzLabel} · ${res.explored} distinct boards explored`;
+  const wrap=document.createElement("div"); wrap.className="comps";
+  res.picked.forEach((c,idx)=>{
+    const ev=c.ev; const holders=assignEmblems(ev);
+    const div=document.createElement("article"); div.className="comp"; div.style.animationDelay=(idx*50)+"ms";
+    let jazzHTML="";
+    if (ev.jazzTier){
+      const [hp,da]=JAZZ_VALUES[ev.jazzTier-1];
+      jazzHTML=`<div class="jazzread" title="Jazz ${[2,3,4][ev.jazzTier-1]}: ${hp}% HP and ${da}% Damage Amp per active non-unique trait">
+        <div class="stat"><b>+${fmt(ev.nonUnique*hp)}%</b><span>team Health</span></div>
+        <div class="stat"><b>+${fmt(ev.nonUnique*da)}%</b><span>team Dmg Amp</span></div>
+        <div class="stat"><b>+${fmt(ev.nonUnique*hp*JAZZ_UNIT_MULT)}% / ${fmt(ev.nonUnique*da*JAZZ_UNIT_MULT)}%</b><span>on Jazz units</span></div></div>`;
+    }
+    const sorted = ev.team.slice().sort((a,b)=>a.cost-b.cost||a.name.localeCompare(b.name));
+    const unitsHTML = sorted.map(u=>`<div class="unit${u.cost===7?" c7":""}${S.pin[u.id]==="lock"?" locked":""}" style="--cc:var(--c${u.cost===7?5:u.cost})">
+      <div class="nm">${u.name}<i>${u.cost}</i></div><div class="tr">${u.traits.join(" · ")}</div>
+      ${holders[u.id]?`<span class="emblem-on">+ ${holders[u.id].join(", ")} emblem</span>`:""}</div>`).join("");
+    const traitList = Object.entries(ev.counts).map(([t,n])=>({t,n,tier:tierOf(t,n)}))
+      .sort((a,b)=>(b.tier>0)-(a.tier>0) || TRAITS[a.t].unique-TRAITS[b.t].unique || b.tier-a.tier || b.n-a.n || a.t.localeCompare(b.t));
+    const traitsHTML = traitList.map(({t,n,tier})=>{
+      const bp=TRAITS[t].bp;
+      const bpStr = TRAITS[t].unique ? "unique" : bp.map(b=>n>=b?`<b>${b}</b>`:b).join("/");
+      const cls = tier ? "on "+tierClass(t,tier) : "off";
+      return `<span class="tc ${cls}${t==="Jazz"?" jazz":""}"><span class="cnt">${n}</span>${t} <span class="bp">${bpStr}</span></span>`;
+    }).join("");
+    const wastedTxt = Object.entries(ev.wasted).map(([t,n])=>`${n} ${t}`).join(", ");
+    div.innerHTML=`<div class="comp-top">
+        <span class="rank">${String.fromCharCode(65+idx)}</span>
+        <div class="stat"><b>${ev.nonUnique}</b><span>active traits${ev.active>ev.nonUnique?` (+${ev.active-ev.nonUnique} unique)`:""}</span></div>
+        <div class="stat"><b>${ev.cost}</b><span>total cost</span></div>
+        ${jazzHTML}
+        <div class="comp-actions"><button class="btn" data-a="lock" type="button">Lock these units</button><button class="btn" data-a="copy" type="button">Copy</button></div>
+      </div>
+      <div class="units">${unitsHTML}</div>
+      <div class="traits">${traitsHTML}</div>
+      ${wastedTxt?`<p class="note">No unit can hold: ${wastedTxt} emblem. Swap in a unit without that trait.</p>`:""}
+      ${ev.jazzTier?`<p class="note"><b>Jazz ${[2,3,4][ev.jazzTier-1]}</b> counts ${ev.nonUnique} active non-unique traits, Jazz included.</p>`:""}`;
+    div.querySelector('[data-a="lock"]').onclick=()=>{ for(const u of ev.team) S.pin[u.id]="lock"; save(); renderPool(); document.getElementById("poolTitle").scrollIntoView({behavior:"smooth"}); };
+    div.querySelector('[data-a="copy"]').onclick=(e)=>{
+      const txt = `${sorted.map(u=>u.name+(holders[u.id]?` [${holders[u.id].join(", ")} emblem]`:"")).join(", ")}\nTraits: ${traitList.filter(x=>x.tier).map(x=>`${x.n} ${x.t}`).join(", ")}`;
+      navigator.clipboard.writeText(txt).then(()=>{e.target.textContent="Copied"; setTimeout(()=>e.target.textContent="Copy",1400);});
+    };
+    wrap.appendChild(div);
+  });
+  el.innerHTML=""; el.appendChild(wrap);
+}
+
+document.getElementById("go").onclick=()=>{
+  const b=document.getElementById("go"); b.disabled=true; b.textContent="Building…";
+  setTimeout(()=>{ const t=performance.now(); const res=search(); renderResults(res); b.disabled=false; b.textContent="Build comps";
+    if (window.matchMedia("(max-width:900px)").matches) document.getElementById("resTitle").scrollIntoView({behavior:"smooth"}); console.log("search ms", Math.round(performance.now()-t)); }, 20);
+};
+
+renderControls(); refresh();
+</script>
+</body>
+</html>
