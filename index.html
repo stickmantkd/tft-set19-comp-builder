@@ -149,6 +149,14 @@ h1 span{color:var(--brass)}
 .pool-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .search{background:var(--bg);border:1px solid var(--line-2);border-radius:8px;padding:7px 11px;width:220px;font-size:.86rem}
 .search::placeholder{color:var(--ink-3)}
+.search.full{width:100%;margin-bottom:6px}
+.select{width:100%;background:var(--bg);border:1px solid var(--line-2);border-radius:8px;padding:7px 9px;font-size:.82rem;color:var(--ink)}
+.select option{background:var(--rail)}
+.collab-members{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.collab-members span{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:600;color:var(--ink-2);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 7px 2px 2px}
+.collab-members .pico{margin-left:0;width:18px;height:18px}
+.pc.collab{box-shadow:inset 0 -2px 0 #7fd6ff}
+.legend b.c{color:#7fd6ff}
 .legend{font-size:.8rem;color:var(--ink-3);margin:0 0 14px}
 .legend b.l{color:var(--lock)} .legend b.b{color:var(--ban)}
 .costrow{display:grid;grid-template-columns:52px 1fr;gap:10px;margin-bottom:10px;align-items:start}
@@ -191,6 +199,14 @@ footer{margin-top:40px;color:var(--ink-3);font-size:.76rem;max-width:760px;line-
     </div>
 
     <div class="group">
+      <div class="lbl">Collab group this game <button class="textbtn" id="clearCollab" type="button">None</button></div>
+      <input class="search full" id="collabFind" type="search" placeholder="Type Collab champs you see, e.g. Kayn, Graves">
+      <select class="select" id="collab" aria-label="Collab group"></select>
+      <div class="seg" id="collabNeed" role="group" aria-label="Collab target" style="margin-top:6px"></div>
+      <p class="hint" id="collabHint"></p>
+    </div>
+
+    <div class="group">
       <div class="lbl">Goal</div>
       <div class="seg" id="goal" role="group" aria-label="Goal"></div>
       <p class="hint" id="goalHint"></p>
@@ -228,7 +244,7 @@ footer{margin-top:40px;color:var(--ink-3);font-size:.76rem;max-width:760px;line-
           <button class="textbtn" id="clearPool" type="button">Reset locks &amp; bans</button>
         </div>
       </div>
-      <p class="legend">Click once to <b class="l">lock</b> (always in the comp), again to <b class="b">ban</b>, again to reset. Faded units can't be fielded with your current settings.</p>
+      <p class="legend">Click once to <b class="l">lock</b> (always in the comp), again to <b class="b">ban</b>, again to reset. Faded units can't be fielded with your current settings. A <b class="c">blue underline</b> marks this game's Collab champions.</p>
       <div id="pool"></div>
     </section>
 
@@ -354,8 +370,52 @@ for (const k of UNIQUES) TRAITS[k] = {bp:[1], unique:true, kind:"unique"};
 const UNITS = RAW.trim().split("\n").map((line,i)=>{
   const [name,cost,traits,flag] = line.split("|");
   const lvl = flag && flag.length>1 ? +flag.slice(1) : 0;
-  return {id:i, name, cost:+cost, traits:traits.split(","), unlock:!!flag, minLevel:lvl, slots: name==="Baron Nashor"?2:1};
+  return {id:i, name, cost:+cost, traits:traits.split(","), baseTraits:traits.split(","), unlock:!!flag, minLevel:lvl, slots: name==="Baron Nashor"?2:1};
 });
+/* Collab: each game one of 40 preset groups gains the Collab trait (tftflow, patch 19.1b). Sona always has it. */
+const COLLAB_GROUPS = `
+Taric,Camille,Ezreal,Senna,Tibbers,Dr. Mundo
+Gnar,Camille,Nasus,Yuumi,Shyvana
+Kennen,Sett,Karthus,Bard,Evelynn,Twisted Fate
+Lillia,Karthus,Camille,Braum,Aurora
+Taric,Kayn,Renata Glasc,Bard,Shyvana
+Gnar,Kennen,Gragas,Amumu,Aurora
+Kayn,Varus,Karthus,Illaoi,Tibbers,Graves
+Elise,Kayn,Karthus,Malzahar,Jhin
+Sett,Yunara,Qiyana,Braum,Xayah
+Kennen,Gnar,Ezreal,Renata Glasc,Evelynn,Locke
+Kayn,Yunara,Nasus,Senna,Evelynn,Nunu & Willump
+Gnar,Yunara,Gragas,Qiyana,Syndra,Vladimir
+Varus,Zoe,Nasus,Bard,Draven
+Elise,Gnar,Gragas,Qiyana,Ezreal,Jinx
+Katarina,Lux,Renekton,K'Sante,Evelynn,Rell
+Lillia,Illaoi,Renata Glasc,Briar,Mel
+Katarina,Zoe,Gragas,Malzahar,Garen
+Lillia,Sett,Renata Glasc,Draven,Jinx,Vi
+Lillia,Ezreal,Renekton,Malzahar,Jinx,Zeri
+Katarina,Yunara,Renekton,Draven,Ahri
+Katarina,Taric,Karthus,Galio,Xayah
+Sett,Zoe,Renata Glasc,Senna,Tibbers,Rell
+Yunara,Zoe,Illaoi,K'Sante,Jhin
+Varus,Lux,Renekton,Braum,Garen
+Sett,Gragas,Karthus,Briar,Yuumi
+Lillia,Lux,Qiyana,Bard,Yorick
+Elise,Gragas,Renata Glasc,Draven,Graves
+Gnar,Taric,Illaoi,Malzahar,Ahri
+Katarina,Varus,Illaoi,Senna,Tibbers,Twisted Fate
+Elise,Zoe,Nasus,Braum,Yone
+Taric,Varus,Qiyana,Briar,Vayne,Miss Fortune
+Lillia,Yunara,Ezreal,Galio,Garen
+Gnar,Gragas,Renekton,K'Sante,Mel
+Kennen,Karthus,Renekton,Draven,Yone
+Sett,Varus,Nasus,Malzahar,Aurora
+Kennen,Zoe,Lux,Galio,Evelynn,Dr. Mundo
+Katarina,Lillia,Karthus,Syndra,Jinx,Nunu & Willump
+Kayn,Renata Glasc,Renekton,Braum,Evelynn,Dr. Mundo
+Zoe,Camille,Illaoi,Bard,Xayah
+Elise,Karthus,Qiyana,K'Sante,Ahri
+`.trim().split("\n").map(l=>l.split(","));
+
 /* Champion icons: Riot Data Dragon squares; Community Dragon for TFT-only units; monogram fallback */
 const DDRAGON = "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/champion/";
 const CDRAGON = "https://raw.communitydragon.org/latest/game/assets/characters/";
@@ -513,7 +573,7 @@ const ak1 = UNITS.find(u=>u.name==="Akali (K/DA)").id, ak2 = UNITS.find(u=>u.nam
 CONFLICT[ak1]=ak2; CONFLICT[ak2]=ak1;
 
 /* ---------- STATE ---------- */
-const DEFAULTS = {level:9, crown:false, jazz:"2", goal:"wide", maxcost:7, unlockables:true, emblems:{}, pin:{}};
+const DEFAULTS = {level:9, crown:false, jazz:"2", goal:"wide", maxcost:7, unlockables:true, collab:0, collabNeed:0, emblems:{}, pin:{}};
 let stored = {};
 try { stored = JSON.parse(localStorage.getItem("tft19-builder")||"{}"); } catch(e) {}
 let S = Object.assign({}, DEFAULTS, stored);
@@ -545,6 +605,7 @@ const GOAL_HINTS = {
 function renderControls(){
   seg("level", [[6,"6"],[7,"7"],[8,"8"],[9,"9"],[10,"10"]], "level", refresh);
   seg("jazz", [["off","Exclude"],["any","Best"],["2","2"],["3","3"],["4","4"]], "jazz", refresh);
+  seg("collabNeed", [[0,"Collab: any"],[3,"3"],[5,"5"]], "collabNeed", refresh);
   seg("goal", [["wide","Wide"],["balanced","Balanced"],["deep","Deep"]], "goal", refresh);
   seg("maxcost", [[3,"≤3"],[4,"≤4"],[5,"≤5"],[7,"7"]], "maxcost", refresh);
   document.getElementById("crown").checked = S.crown;
@@ -553,6 +614,7 @@ function renderControls(){
 function refresh(){
   document.getElementById("jazzHint").textContent = JAZZ_HINTS[S.jazz];
   document.getElementById("goalHint").textContent = GOAL_HINTS[S.goal];
+  document.getElementById("collabNeed").style.display = S.collab ? "" : "none";
   document.getElementById("slotNote").textContent = teamSize()+" units on board";
   renderEmblems(); renderPool();
 }
@@ -600,7 +662,7 @@ function renderPool(){
     for (const u of list){
       const st=S.pin[u.id];
       const b=document.createElement("button"); b.type="button";
-      b.className="pc"+(c===7?" c7":"")+(st==="lock"?" locked":"")+(st==="ban"?" banned":"")+(!eligible(u)&&st!=="lock"?" na":"");
+      b.className="pc"+(c===7?" c7":"")+(st==="lock"?" locked":"")+(st==="ban"?" banned":"")+(u.traits.includes("Collab")?" collab":"")+(!eligible(u)&&st!=="lock"?" na":"");
       b.style.setProperty("--cc", `var(--c${c===7?5:c})`);
       const gate = u.minLevel?` · Lv${u.minLevel}`:"";
       b.title = u.traits.join(", ")+(u.unlock?" · unlockable"+gate:"");
@@ -640,8 +702,8 @@ function evaluate(ids){
   return {team, counts, emb, wasted, active, nonUnique, tierSum, depth, jazzCount, jazzTier,
     cost: team.reduce((a,u)=>a+u.cost,0)};
 }
-function score(ev){ return scoreParts(ev.nonUnique, ev.active-ev.nonUnique, ev.tierSum, ev.depth, ev.cost, ev.jazzCount, ev.jazzTier); }
-function scoreParts(nonUnique, uniq, tierSum, depth, cost, jazzCount, jazzTier){
+function score(ev){ return scoreParts(ev.nonUnique, ev.active-ev.nonUnique, ev.tierSum, ev.depth, ev.cost, ev.jazzCount, ev.jazzTier, ev.counts["Collab"]||0); }
+function scoreParts(nonUnique, uniq, tierSum, depth, cost, jazzCount, jazzTier, collabCount){
   let s;
   if (S.goal==="wide") s = nonUnique*100 + tierSum*12 + uniq*6;
   else if (S.goal==="balanced") s = nonUnique*60 + tierSum*35 + depth*4;
@@ -650,6 +712,8 @@ function scoreParts(nonUnique, uniq, tierSum, depth, cost, jazzCount, jazzTier){
   const need = NEED[S.jazz]||0;
   if (need && jazzCount !== need) s -= 5000*Math.abs(need-jazzCount);
   if (jazzTier) s += nonUnique*JAZZ_VALUES[jazzTier-1][0]*40; // real Jazz payoff
+  const cneed = S.collab ? S.collabNeed : 0;
+  if (cneed && collabCount < cneed) s -= 5000*(cneed-collabCount);
   return s;
 }
 const NEED = {"2":2,"3":3,"4":4};
@@ -659,6 +723,35 @@ const TNAMES = Object.keys(TRAITS), TIDX = Object.fromEntries(TNAMES.map((t,i)=>
 const TBP = TNAMES.map(t=>TRAITS[t].bp), TUNI = TNAMES.map(t=>TRAITS[t].unique);
 const UT = UNITS.map(u=>u.traits.map(t=>TIDX[t]));
 const JAZZ_I = TIDX["Jazz"];
+/* give the chosen Collab group the Collab trait (Sona keeps hers from base data) */
+function applyCollab(){
+  const members = new Set(S.collab ? COLLAB_GROUPS[S.collab-1] : []);
+  for (const u of UNITS){
+    u.traits = members.has(u.name) && !u.baseTraits.includes("Collab") ? u.baseTraits.concat("Collab") : u.baseTraits.slice();
+    UT[u.id] = u.traits.map(t=>TIDX[t]);
+  }
+}
+function renderCollab(){
+  const sel = document.getElementById("collab");
+  const words = document.getElementById("collabFind").value.toLowerCase().split(",").map(s=>s.trim()).filter(Boolean);
+  const matches = COLLAB_GROUPS.map((g,i)=>({g,n:i+1})).filter(({g})=>words.every(w=>g.some(c=>c.toLowerCase().includes(w))));
+  sel.innerHTML = `<option value="0">${words.length?`${matches.length} matching group${matches.length===1?"":"s"}, pick one`:"No Collab group (only Sona)"}</option>` +
+    matches.map(({g,n})=>`<option value="${n}" ${S.collab===n?"selected":""}>#${n} · ${g.join(", ")}</option>`).join("");
+  if (S.collab && !matches.some(m=>m.n===S.collab)) sel.insertAdjacentHTML("beforeend", `<option value="${S.collab}" selected>#${S.collab} · ${COLLAB_GROUPS[S.collab-1].join(", ")}</option>`);
+  const hint = document.getElementById("collabHint");
+  if (S.collab){
+    const g = COLLAB_GROUPS[S.collab-1];
+    hint.innerHTML = `Collab 3: +12% AD/AP · 5: +22%. Inspired after 8 hits; every 7 inspirations gives an orb.
+      <span class="collab-members">${g.map(n=>{const u=UNITS.find(x=>x.name===n);return `<span style="--cc:var(--c${u.cost})">${iconHTML(u,"pico")}${n}</span>`;}).join("")}</span>`;
+  } else hint.textContent = "Each game, 5–6 champions get the Collab trait. Type the ones you see in the shop to find your group.";
+}
+document.getElementById("collab").onchange=e=>{ S.collab=+e.target.value; save(); applyCollab(); renderCollab(); refresh(); };
+document.getElementById("collabFind").oninput=()=>{
+  renderCollab();
+  const opts=document.getElementById("collab").options;
+  if (opts.length===2 && !S.collab){ S.collab=+opts[1].value; save(); applyCollab(); renderCollab(); refresh(); }
+};
+document.getElementById("clearCollab").onclick=()=>{ S.collab=0; document.getElementById("collabFind").value=""; save(); applyCollab(); renderCollab(); refresh(); };
 const CNT = new Int16Array(TNAMES.length);
 let EMB = new Int16Array(TNAMES.length), EMB_LIST = [];
 function prepEmblems(){
@@ -676,7 +769,7 @@ function fastScore(ids){
     if(!tier) continue; if(TUNI[t]) uniq++; else { nonUnique++; tierSum+=tier; depth+=bp[tier-1]; }
   }
   const jc=CNT[JAZZ_I]; let jt=0; while(jt<3 && jc>=TBP[JAZZ_I][jt]) jt++;
-  return scoreParts(nonUnique, uniq, tierSum, depth, cost, jc, jt);
+  return scoreParts(nonUnique, uniq, tierSum, depth, cost, jc, jt, CNT[TIDX["Collab"]]);
 }
 
 /* ---------- SEARCH (simulated annealing, many restarts) ---------- */
@@ -694,6 +787,9 @@ function search(){
     const missing = UNITS.filter(u=>u.traits.includes("Jazz") && !eligible(u)).map(u=>u.name+(u.minLevel?` (Lv${u.minLevel})`:"")).join(", ");
     return {error:`Jazz ${need} needs ${need} Jazz sources but only ${jazzAvail} are available. ${missing?"Not available right now: "+missing+". ":""}Add a Jazz emblem, raise the level or cost limit, or pick a lower Jazz goal.`};
   }
+  const cneed = S.collab ? S.collabNeed : 0;
+  const collabAvail = pool.concat(locked).filter(i=>UNITS[i].traits.includes("Collab")).length + (S.emblems.Collab||0);
+  if (cneed && collabAvail < cneed) return {error:`Collab ${cneed} needs ${cneed} Collab champions but only ${collabAvail} can be fielded with these settings. Raise the level or cost limit, remove bans, or add a Collab emblem.`};
   const conflictOK = (set, c)=> CONFLICT[c]===undefined || !set.has(CONFLICT[c]);
   prepEmblems();
   const found = new Map();
@@ -832,7 +928,7 @@ document.getElementById("go").onclick=()=>{
     if (window.matchMedia("(max-width:900px)").matches) document.getElementById("resTitle").scrollIntoView({behavior:"smooth"}); console.log("search ms", Math.round(performance.now()-t)); }, 20);
 };
 
-renderControls(); refresh();
+applyCollab(); renderCollab(); renderControls(); refresh();
 </script>
 </body>
 </html>
