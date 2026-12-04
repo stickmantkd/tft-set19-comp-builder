@@ -157,6 +157,15 @@ h1 span{color:var(--brass)}
 .collab-members .pico{margin-left:0;width:18px;height:18px}
 .pc.collab{box-shadow:inset 0 -2px 0 #7fd6ff}
 .legend b.c{color:#7fd6ff}
+.unlock-list{display:flex;flex-direction:column;gap:3px;margin-top:8px;max-height:320px;overflow:auto;padding-right:4px}
+.ul{display:grid;grid-template-columns:22px 1fr;column-gap:8px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:5px 8px;color:var(--ink-3);transition:border-color .12s,background .12s,color .12s}
+.ul .pico{margin-left:0;grid-row:span 2;filter:grayscale(1) opacity(.55)}
+.ul span{font-size:.8rem;font-weight:600}
+.ul small{font-size:.68rem;line-height:1.3;color:var(--ink-3)}
+.ul:hover{border-color:var(--ink-3);color:var(--ink-2)}
+.ul.on{border-color:var(--lock);background:#12241c;color:var(--ink)}
+.ul.on .pico{filter:none}
+.ul.on small{color:#9fd6bd}
 .legend{font-size:.8rem;color:var(--ink-3);margin:0 0 14px}
 .legend b.l{color:var(--lock)} .legend b.b{color:var(--ban)}
 .costrow{display:grid;grid-template-columns:52px 1fr;gap:10px;margin-bottom:10px;align-items:start}
@@ -215,7 +224,13 @@ footer{margin-top:40px;color:var(--ink-3);font-size:.76rem;max-width:760px;line-
     <div class="group">
       <div class="lbl">Highest unit cost</div>
       <div class="seg" id="maxcost" role="group" aria-label="Highest unit cost"></div>
-      <label class="check"><input type="checkbox" id="unlockables" checked> Include unlockable units (level gates still apply)</label>
+    </div>
+
+    <div class="group">
+      <div class="lbl">Unlockable units <small id="unlockCount"></small></div>
+      <div class="seg" id="unlockMode" role="group" aria-label="Unlockable units"></div>
+      <p class="hint" id="unlockHint"></p>
+      <div class="unlock-list" id="unlockList"></div>
     </div>
 
     <div class="group">
@@ -372,6 +387,22 @@ const UNITS = RAW.trim().split("\n").map((line,i)=>{
   const lvl = flag && flag.length>1 ? +flag.slice(1) : 0;
   return {id:i, name, cost:+cost, traits:traits.split(","), baseTraits:traits.split(","), unlock:!!flag, minLevel:lvl, slots: name==="Baron Nashor"?2:1};
 });
+/* How each unlockable is unlocked (tft.ninja, patch 19.1) */
+const UNLOCK_HOW = {
+"Kobuko":"2-star Ziggs holding 1 item","Ashe":"A Beach Pop champion with 2 items","Lulu":"Hyperpop champions cast 10 times with the trait active",
+"Nasus":"Items on a Classical champion","Renata Glasc":"Items on a Classical or Choreographer champion","Samira":"2 items on a Classical, Renegade or Trickshot champion",
+"Seraphine":"Reroll 4 times before the Stage 2 carousel","Tristana":"5 kills with Hyperpop active","Evelynn":"3 unique K/DA or Renegade champions",
+"Galio":"Bodyguard, Juggernaut or Frontman traits active · Lv7","Syndra":"Unique star levels of Beach Pop or Choreographer","Tibbers":"2-star Annie holding 1 item",
+"Alistar":"Chain Vest on a caster or marksman · Lv7","Alune":"4 unique Heartsteel or Prodigy champions · Lv7","Jinx":"3 items on an Ionic Spark or Hitmaker champion · Lv7",
+"Kayle":"4 unique Pentakill or Swiftstriker champions · Lv7","Thresh":"Enemies Captivated by Classical for 275s","Vayne":"5 star levels of Rock or Trickshot · Lv7",
+"Wukong":"Allies deal 25,000 damage while fielding Xayah","Yasuo":"6 star levels of True Damage or Slayer · Lv7","Zac":"5 unique Beach Pop or Juggernaut champions · Lv7",
+"Akali (K/DA)":"12 star levels of K/DA (not with True Damage Akali)","Akali (True Damage)":"Earn 320 True Damage Bling (not with K/DA Akali)","Aphelios":"2-star Alune or Yone",
+"Gwen":"Ionic Spark fans cheer 250 times","Janna":"Earn 25 interest while fielding Xayah","Lee Sin":"Deal 40 player damage while fielding Xayah",
+"Mordekaiser":"9 star levels of Pentakill","Pyke":"85+ gold at end of combat · Lv7","Taliyah":"A champion of each cost starts in a Beach Pop hex",
+"Teemo":"Collect 900 Hyperpop Hype","Vladimir":"Only 1 champion in the 2 front rows · Lv8","Baron Nashor":"All 5 of Baron's ensemble + 60,000 Malzahar damage",
+"Rakan":"Win or lose streak at Lv8+","Smeech":"9+ non-unique traits active · Lv9","Sona":"Collab champions inspired 20 times · Lv10"
+};
+
 /* Collab: each game one of 40 preset groups gains the Collab trait (tftflow, patch 19.1b). Sona always has it. */
 const COLLAB_GROUPS = `
 Taric,Camille,Ezreal,Senna,Tibbers,Dr. Mundo
@@ -573,11 +604,12 @@ const ak1 = UNITS.find(u=>u.name==="Akali (K/DA)").id, ak2 = UNITS.find(u=>u.nam
 CONFLICT[ak1]=ak2; CONFLICT[ak2]=ak1;
 
 /* ---------- STATE ---------- */
-const DEFAULTS = {level:9, crown:false, jazz:"2", goal:"wide", maxcost:7, unlockables:true, collab:0, collabNeed:0, emblems:{}, pin:{}};
+const DEFAULTS = {level:9, crown:false, jazz:"2", goal:"wide", maxcost:7, unlockMode:"all", unlocked:{}, collab:0, collabNeed:0, emblems:{}, pin:{}};
 let stored = {};
 try { stored = JSON.parse(localStorage.getItem("tft19-builder")||"{}"); } catch(e) {}
 let S = Object.assign({}, DEFAULTS, stored);
-S.emblems = Object.assign({}, S.emblems); S.pin = Object.assign({}, S.pin);
+S.emblems = Object.assign({}, S.emblems); S.pin = Object.assign({}, S.pin); S.unlocked = Object.assign({}, S.unlocked);
+if (stored.unlockables===false && !stored.unlockMode) S.unlockMode = "none";
 const save = ()=>{ try { localStorage.setItem("tft19-builder", JSON.stringify(S)); } catch(e) {} };
 
 /* ---------- CONTROLS ---------- */
@@ -609,18 +641,41 @@ function renderControls(){
   seg("goal", [["wide","Wide"],["balanced","Balanced"],["deep","Deep"]], "goal", refresh);
   seg("maxcost", [[3,"≤3"],[4,"≤4"],[5,"≤5"],[7,"7"]], "maxcost", refresh);
   document.getElementById("crown").checked = S.crown;
-  document.getElementById("unlockables").checked = S.unlockables;
+  seg("unlockMode", [["all","Assume all"],["mine","Mine only"],["none","None"]], "unlockMode", refresh);
 }
 function refresh(){
   document.getElementById("jazzHint").textContent = JAZZ_HINTS[S.jazz];
   document.getElementById("goalHint").textContent = GOAL_HINTS[S.goal];
   document.getElementById("collabNeed").style.display = S.collab ? "" : "none";
+  renderUnlocks();
   document.getElementById("slotNote").textContent = teamSize()+" units on board";
   renderEmblems(); renderPool();
 }
 const teamSize = ()=> S.level + (S.crown?1:0);
 document.getElementById("crown").onchange=e=>{S.crown=e.target.checked;save();refresh();};
-document.getElementById("unlockables").onchange=e=>{S.unlockables=e.target.checked;save();refresh();};
+const UNLOCK_HINTS = {
+  all:"Every unlockable can appear, as long as you meet its level requirement.",
+  mine:"Only the unlockables you tick below can appear. Tick a unit once you've unlocked it this game.",
+  none:"No unlockable units."
+};
+function renderUnlocks(){
+  const list = UNITS.filter(u=>u.unlock);
+  document.getElementById("unlockHint").textContent = UNLOCK_HINTS[S.unlockMode];
+  document.getElementById("unlockCount").textContent = `${list.filter(u=>S.unlocked[u.id]).length}/${list.length} unlocked`;
+  const el = document.getElementById("unlockList"); el.innerHTML="";
+  el.style.display = S.unlockMode==="none" ? "none" : "";
+  for (const u of list){
+    const on = !!S.unlocked[u.id];
+    const b = document.createElement("button"); b.type="button";
+    b.className = "ul"+(on?" on":"");
+    b.style.setProperty("--cc", `var(--c${u.cost===7?5:u.cost})`);
+    b.setAttribute("aria-pressed", String(on));
+    b.title = `${u.name} (${u.cost}-cost): ${UNLOCK_HOW[u.name]||"unlock condition unknown"}`;
+    b.innerHTML = `${iconHTML(u,"pico")}<span>${u.name}</span><small>${UNLOCK_HOW[u.name]||""}</small>`;
+    b.onclick = ()=>{ if(on) delete S.unlocked[u.id]; else S.unlocked[u.id]=true; if(S.unlockMode==="all") S.unlockMode="mine"; save(); renderControls(); refresh(); };
+    el.appendChild(b);
+  }
+}
 
 function renderEmblems(){
   const el = document.getElementById("emblems"); el.innerHTML="";
@@ -645,8 +700,11 @@ document.getElementById("clearEmb").onclick=()=>{S.emblems={};save();renderEmble
 /* ---------- POOL ---------- */
 function eligible(u){
   if (u.cost > S.maxcost) return false;
-  if (u.minLevel && u.minLevel > S.level) return false;
-  if (u.unlock && !S.unlockables) return false;
+  if (u.unlock){
+    if (S.unlockMode==="none") return false;
+    if (S.unlockMode==="mine") return !!S.unlocked[u.id] && !(S.jazz==="off" && u.traits.includes("Jazz"));
+    if (u.minLevel && u.minLevel > S.level) return false;
+  }
   if (S.jazz==="off" && u.traits.includes("Jazz")) return false;
   return true;
 }
