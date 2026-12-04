@@ -230,6 +230,7 @@ footer{margin-top:40px;color:var(--ink-3);font-size:.76rem;max-width:760px;line-
       <div class="lbl">Unlockable units <small id="unlockCount"></small></div>
       <div class="seg" id="unlockMode" role="group" aria-label="Unlockable units"></div>
       <p class="hint" id="unlockHint"></p>
+      <input class="search full" id="unlockFind" type="search" placeholder="Search unlockables by name, trait or condition" style="margin-top:8px">
       <div class="unlock-list" id="unlockList"></div>
     </div>
 
@@ -658,13 +659,18 @@ const UNLOCK_HINTS = {
   mine:"Only the unlockables you tick below can appear. Tick a unit once you've unlocked it this game.",
   none:"No unlockable units."
 };
+document.addEventListener("input", e=>{ if (e.target.id==="unlockFind") renderUnlocks(); });
 function renderUnlocks(){
   const list = UNITS.filter(u=>u.unlock);
   document.getElementById("unlockHint").textContent = UNLOCK_HINTS[S.unlockMode];
   document.getElementById("unlockCount").textContent = `${list.filter(u=>S.unlocked[u.id]).length}/${list.length} unlocked`;
   const el = document.getElementById("unlockList"); el.innerHTML="";
-  el.style.display = S.unlockMode==="none" ? "none" : "";
-  for (const u of list){
+  const find = document.getElementById("unlockFind");
+  el.style.display = find.style.display = S.unlockMode==="none" ? "none" : "";
+  const q = find.value.trim().toLowerCase();
+  const shown = list.filter(u=>!q || [u.name, ...u.traits, UNLOCK_HOW[u.name]||"", u.cost+"-cost"].some(x=>x.toLowerCase().includes(q)));
+  if (!shown.length) el.innerHTML = `<p class="hint" style="margin:4px 2px">No unlockable matches “${q.replace(/[<>&"]/g,"")}”.</p>`;
+  for (const u of shown){
     const on = !!S.unlocked[u.id];
     const b = document.createElement("button"); b.type="button";
     b.className = "ul"+(on?" on":"");
