@@ -11,9 +11,14 @@
 </head>
 <body>
 <div class="app">
-  <aside class="rail" aria-label="Comp settings">
-    <h1>Set 19 <span>Comp Builder</span></h1>
-    <p class="sub">Prismatic Tour · patch 19.1 data · finds boards that turn on the most traits</p>
+  <section class="rail" aria-label="Comp settings">
+    <header class="rail-head">
+      <div>
+        <h1>Set 19 <span>Comp Builder</span></h1>
+        <p class="sub">Prismatic Tour · patch 19.1 data · finds boards that turn on the most traits</p>
+      </div>
+      <button class="go" id="go" type="button">Build comps</button>
+    </header>
 
     <div class="group">
       <div class="lbl">Level <small id="slotNote"></small></div>
@@ -58,13 +63,13 @@
       <div class="seg" id="maxcost" role="group" aria-label="Highest unit cost"></div>
     </div>
 
-    <div class="group">
+    <div class="group wide">
       <div class="lbl">Emblems <button class="textbtn" id="clearEmb" type="button">Clear</button></div>
       <div class="emblems" id="emblems"></div>
       <p class="hint">Each emblem gives +1 to its trait, placed on a unit that doesn't already have it.</p>
     </div>
 
-    <div class="group">
+    <div class="group wide">
       <div class="lbl">Unlockable units <small id="unlockCount"></small></div>
       <div class="seg" id="unlockMode" role="group" aria-label="Unlockable units"></div>
       <p class="hint" id="unlockHint"></p>
@@ -72,9 +77,7 @@
       <div class="unlock-list" id="unlockList"></div>
     </div>
 
-
-    <button class="go" id="go" type="button">Build comps</button>
-  </aside>
+  </section>
 
   <main class="main">
     <div class="res-head">

@@ -304,7 +304,7 @@ function renderResults(res){
 document.getElementById("go").onclick=()=>{
   const b=document.getElementById("go"); b.disabled=true; b.textContent="Building…";
   setTimeout(()=>{ const t=performance.now(); const res=search(); renderResults(res); b.disabled=false; b.textContent="Build comps";
-    if (window.matchMedia("(max-width:900px)").matches) document.getElementById("resTitle").scrollIntoView({behavior:"smooth"}); console.log("search ms", Math.round(performance.now()-t)); }, 20);
+    document.getElementById("resTitle").scrollIntoView({behavior:"smooth"}); console.log("search ms", Math.round(performance.now()-t)); }, 20);
 };
 
 applyCollab(); renderCollab(); renderControls(); refresh(); setPoolOpen(S.poolOpen);
