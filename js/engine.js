@@ -1,6 +1,6 @@
 /* Comp engine: settings state, eligibility, scoring, search, item plan. No rendering. */
 /* ---------- STATE ---------- */
-const DEFAULTS = {level:9, crown:false, jazz:"2", goal:"wide", maxcost:7, unlockMode:"all", unlocked:{}, smeech:"auto", play:"auto", focus:"balanced", collab:0, collabNeed:0, emblems:{}, pin:{}};
+const DEFAULTS = {level:9, crown:false, jazz:"2", goal:"wide", maxcost:7, unlockMode:"all", unlocked:{}, smeech:"auto", play:"auto", focus:"balanced", poolOpen:false, collab:0, collabNeed:0, emblems:{}, pin:{}};
 let stored = {};
 try { stored = JSON.parse(localStorage.getItem("tft19-builder")||"{}"); } catch(e) {}
 let S = Object.assign({}, DEFAULTS, stored);

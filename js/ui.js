@@ -112,7 +112,17 @@ function renderEmblems(){
 }
 document.getElementById("clearEmb").onclick=()=>{S.emblems={};save();renderEmblems();};
 
+function setPoolOpen(open){
+  S.poolOpen = open; save();
+  document.getElementById("poolToggle").setAttribute("aria-expanded", String(open));
+  document.getElementById("poolBody").hidden = !open;
+  document.getElementById("poolTools").hidden = !open;
+}
+document.getElementById("poolToggle").onclick = ()=> setPoolOpen(!S.poolOpen);
 function renderPool(){
+  const pins = Object.values(S.pin);
+  const nl = pins.filter(v=>v==="lock").length, nb = pins.filter(v=>v==="ban").length;
+  document.getElementById("poolSummary").textContent = nl||nb ? [nl?`${nl} locked`:"", nb?`${nb} banned`:""].filter(Boolean).join(" · ") : "lock or ban champions";
   const q = document.getElementById("search").value.trim().toLowerCase();
   const el = document.getElementById("pool"); el.innerHTML="";
   for (const c of [1,2,3,4,5,7]){
@@ -277,7 +287,7 @@ function renderResults(res){
       ${play.notes.length?`<p class="note warn">${play.notes.join(" · ")}</p>`:""}
       ${wastedTxt?`<p class="note">No unit can hold: ${wastedTxt} emblem. Swap in a unit without that trait.</p>`:""}
       ${ev.jazzTier?`<p class="note"><b>Jazz ${[2,3,4][ev.jazzTier-1]}</b> counts ${ev.nonUnique} active non-unique traits, Jazz included.</p>`:""}`;
-    div.querySelector('[data-a="lock"]').onclick=()=>{ for(const u of ev.team) S.pin[u.id]="lock"; save(); renderPool(); document.getElementById("poolTitle").scrollIntoView({behavior:"smooth"}); };
+    div.querySelector('[data-a="lock"]').onclick=()=>{ for(const u of ev.team) S.pin[u.id]="lock"; save(); setPoolOpen(true); renderPool(); document.getElementById("poolTitle").scrollIntoView({behavior:"smooth"}); };
     div.querySelector('[data-a="code"]').onclick=(e)=>{
       const tc = teamCode(ev.team);
       copyText(tc.code, e.target, "Copy team code");
@@ -297,4 +307,4 @@ document.getElementById("go").onclick=()=>{
     if (window.matchMedia("(max-width:900px)").matches) document.getElementById("resTitle").scrollIntoView({behavior:"smooth"}); console.log("search ms", Math.round(performance.now()-t)); }, 20);
 };
 
-applyCollab(); renderCollab(); renderControls(); refresh();
+applyCollab(); renderCollab(); renderControls(); refresh(); setPoolOpen(S.poolOpen);

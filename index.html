@@ -87,14 +87,18 @@
 
     <section class="pool" aria-labelledby="poolTitle">
       <div class="pool-head">
-        <h2 id="poolTitle">Champion pool</h2>
-        <div class="pool-tools">
+        <h2 id="poolTitle"><button class="pool-toggle" id="poolToggle" type="button" aria-expanded="false" aria-controls="poolBody">
+          <svg class="chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Champion pool <small id="poolSummary"></small></button></h2>
+        <div class="pool-tools" id="poolTools">
           <input class="search" id="search" type="search" placeholder="Filter by name or trait">
           <button class="textbtn" id="clearPool" type="button">Reset locks &amp; bans</button>
         </div>
       </div>
+      <div id="poolBody">
       <p class="legend">Click once to <b class="l">lock</b> (always in the comp), again to <b class="b">ban</b>, again to reset. Faded units can't be fielded with your current settings. A <b class="c">blue underline</b> marks this game's Collab champions.</p>
       <div id="pool"></div>
+      </div>
     </section>
 
     <footer>
