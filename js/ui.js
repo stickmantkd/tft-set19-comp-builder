@@ -113,8 +113,11 @@ function renderUnlocks(){
     b.className = "ul"+(on?" on":"");
     b.style.setProperty("--cc", `var(--c${u.cost===7?5:u.cost})`);
     b.setAttribute("aria-pressed", String(on));
-    b.title = `${u.name} (${u.cost}-cost): ${UNLOCK_HOW[u.name]||"unlock condition unknown"}`;
-    b.innerHTML = `${iconHTML(u,"pico")}<span>${u.name}</span><small>${UNLOCK_HOW[u.name]||""}</small>`;
+    const how = UNLOCK_HOW[u.name]||"Unlock condition unknown";
+    b.setAttribute("aria-label", `${u.name}, ${u.cost}-cost: ${how}${on?" (unlocked)":""}`);
+    b.dataset.tip = `${u.name} · ${u.cost}-cost${on?" · unlocked":""}
+${how}`;
+    b.innerHTML = iconHTML(u,"uico");
     b.onclick = ()=>{ if(on) delete S.unlocked[u.id]; else S.unlocked[u.id]=true; if(S.unlockMode==="all") S.unlockMode="mine"; save(); renderControls(); refresh(); };
     el.appendChild(b);
   }
