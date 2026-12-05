@@ -205,6 +205,9 @@ footer{margin-top:40px;color:var(--ink-3);font-size:.76rem;max-width:760px;line-
       <div class="lbl">Jazz</div>
       <div class="seg jazz" id="jazz" role="group" aria-label="Jazz"></div>
       <p class="hint" id="jazzHint"></p>
+      <div class="lbl" style="margin-top:14px">Smeech <small>7-cost Jazz · Slayer</small></div>
+      <div class="seg jazz" id="smeech" role="group" aria-label="Smeech"></div>
+      <p class="hint" id="smeechHint"></p>
     </div>
 
     <div class="group">
@@ -267,7 +270,7 @@ footer{margin-top:40px;color:var(--ink-3);font-size:.76rem;max-width:760px;line-
     <footer>
       Unofficial fan tool. Data from community trackers (tft.ninja, tftraits) for patch 19.1, December 2026. Values may change with patches.
       Simplifications: K/DA is counted by units, not total star level. Unlock conditions other than level are assumed met. Baron Nashor takes 2 slots and only appears when locked.
-      Items: each comp gets builds for its two highest-cost carries and its main tank. Builds are the most-played items from tactics.tools (patch 19.1, Platinum+), Smeech from tft.ninja. Dashed items are general picks for the role where no match data exists yet. Emblems go on other units when possible so carries keep 3 item slots.
+      Champion art: Set 19 portraits from tft.ninja, with Riot Data Dragon icons as a fallback. Items: each comp gets builds for its two highest-cost carries and its main tank. Builds are the most-played items from tactics.tools (patch 19.1, Platinum+), Smeech from tft.ninja. Dashed items are general picks for the role where no match data exists yet. Emblems go on other units when possible so carries keep 3 item slots.
       Jazz text: “For each active trait (except uniques), your team gains bonus Health and Damage Amp.” Jazz champions get 150% more from it.
     </footer>
   </main>
@@ -464,11 +467,17 @@ function iconUrl(u){
   const base = u.name.replace(/\s*\(.*\)/,"");
   return DDRAGON + (ICON_ID[base] || base.replace(/[^A-Za-z]/g,"")) + ".png";
 }
+/* Set 19 portraits (current skins), hosted by tft.ninja; falls back to the Riot icon, then initials */
+const SET19_ART = "https://tft.ninja/img/sets/19/champions/";
+const set19Slug = name => name.toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function iconFallback(img){
+  const next = img.dataset.alt;
+  if (next){ img.dataset.alt = ""; img.src = next; } else img.outerHTML = img.dataset.fb;
+}
 function iconHTML(u, cls){
   const mono = `<span class="${cls} mono" aria-hidden="true">${u.name.replace(/[^A-Za-z]/g,"").slice(0,2)}</span>`;
-  const url = iconUrl(u);
-  if (!url) return mono;
-  return `<img class="${cls}" src="${url}" alt="" loading="lazy" decoding="async" onerror="this.outerHTML=this.dataset.fb" data-fb='${mono}'>`;
+  const alt = iconUrl(u) || "";
+  return `<img class="${cls}" src="${SET19_ART}${set19Slug(u.name)}.webp" alt="" loading="lazy" decoding="async" onerror="iconFallback(this)" data-alt="${alt}" data-fb='${mono}'>`;
 }
 /* ---------- ITEMS ----------
    Builds: tactics.tools top items, patch 19.1 Plat+ (Smeech: tft.ninja). Empty/short builds are
@@ -605,7 +614,7 @@ const ak1 = UNITS.find(u=>u.name==="Akali (K/DA)").id, ak2 = UNITS.find(u=>u.nam
 CONFLICT[ak1]=ak2; CONFLICT[ak2]=ak1;
 
 /* ---------- STATE ---------- */
-const DEFAULTS = {level:9, crown:false, jazz:"2", goal:"wide", maxcost:7, unlockMode:"all", unlocked:{}, collab:0, collabNeed:0, emblems:{}, pin:{}};
+const DEFAULTS = {level:9, crown:false, jazz:"2", goal:"wide", maxcost:7, unlockMode:"all", unlocked:{}, smeech:"auto", collab:0, collabNeed:0, emblems:{}, pin:{}};
 let stored = {};
 try { stored = JSON.parse(localStorage.getItem("tft19-builder")||"{}"); } catch(e) {}
 let S = Object.assign({}, DEFAULTS, stored);
@@ -630,6 +639,11 @@ const JAZZ_HINTS = {
   "3":"Exactly 3 Jazz. +1.5% HP and +1.5% Damage Amp per active non-unique trait.",
   "4":"All 4 Jazz. +2% HP and +1.75% Damage Amp per active non-unique trait. Smeech needs level 9."
 };
+const SMEECH_HINTS = {
+  auto:"Smeech is used when he fits (needs level 9 and unlockables allowed).",
+  in:"Every comp includes Smeech. He unlocks at level 9 once you have 9+ non-unique traits active.",
+  out:"Smeech is never used."
+};
 const GOAL_HINTS = {
   wide:"Most active traits. Best when Jazz is on, since each active trait adds to the Jazz bonus.",
   balanced:"Many traits, but higher breakpoints are worth more.",
@@ -639,6 +653,7 @@ function renderControls(){
   seg("level", [[6,"6"],[7,"7"],[8,"8"],[9,"9"],[10,"10"]], "level", refresh);
   seg("jazz", [["off","Exclude"],["any","Best"],["2","2"],["3","3"],["4","4"]], "jazz", refresh);
   seg("collabNeed", [[0,"Collab: any"],[3,"3"],[5,"5"]], "collabNeed", refresh);
+  seg("smeech", [["auto","Auto"],["in","Include"],["out","Exclude"]], "smeech", refresh);
   seg("goal", [["wide","Wide"],["balanced","Balanced"],["deep","Deep"]], "goal", refresh);
   seg("maxcost", [[3,"≤3"],[4,"≤4"],[5,"≤5"],[7,"7"]], "maxcost", refresh);
   document.getElementById("crown").checked = S.crown;
@@ -647,6 +662,7 @@ function renderControls(){
 function refresh(){
   document.getElementById("jazzHint").textContent = JAZZ_HINTS[S.jazz];
   document.getElementById("goalHint").textContent = GOAL_HINTS[S.goal];
+  document.getElementById("smeechHint").textContent = SMEECH_HINTS[S.smeech];
   document.getElementById("collabNeed").style.display = S.collab ? "" : "none";
   renderUnlocks();
   document.getElementById("slotNote").textContent = teamSize()+" units on board";
@@ -705,6 +721,7 @@ document.getElementById("clearEmb").onclick=()=>{S.emblems={};save();renderEmble
 
 /* ---------- POOL ---------- */
 function eligible(u){
+  if (u.name==="Smeech" && S.smeech!=="auto") return S.smeech==="in" && S.level>=9 && S.maxcost>=7 && S.jazz!=="off";
   if (u.cost > S.maxcost) return false;
   if (u.unlock){
     if (S.unlockMode==="none") return false;
@@ -839,11 +856,17 @@ function fastScore(ids){
 /* ---------- SEARCH (simulated annealing, many restarts) ---------- */
 function search(){
   const N = teamSize();
-  const locked = UNITS.filter(u=>S.pin[u.id]==="lock").map(u=>u.id);
+  const SMEECH = UNITS.find(u=>u.name==="Smeech").id;
+  if (S.smeech==="in"){
+    if (S.level < 9) return {error:"Smeech can only be unlocked at level 9. Set the level to 9 or 10, or set Smeech to Auto."};
+    if (S.jazz==="off") return {error:"Smeech is a Jazz unit, so he can't be included while Jazz is excluded. Change one of the two settings."};
+    if (S.maxcost < 7) return {error:"Smeech is a 7-cost. Set the highest unit cost to 7 to include him."};
+  }
+  const locked = UNITS.filter(u=>S.pin[u.id]==="lock" || (S.smeech==="in" && u.id===SMEECH)).map(u=>u.id);
   const lockSlots = locked.reduce((a,i)=>a+UNITS[i].slots,0);
   const free = N - lockSlots;
   if (free < 0) return {error:`You locked ${lockSlots} slots but the board only has ${N}. Unlock some champions.`};
-  const pool = UNITS.filter(u=>eligible(u) && u.slots===1 && S.pin[u.id]!=="ban" && S.pin[u.id]!=="lock" && !(CONFLICT[u.id]!==undefined && locked.includes(CONFLICT[u.id]))).map(u=>u.id);
+  const pool = UNITS.filter(u=>eligible(u) && !(u.id===SMEECH && S.smeech!=="auto") && u.slots===1 && S.pin[u.id]!=="ban" && S.pin[u.id]!=="lock" && !(CONFLICT[u.id]!==undefined && locked.includes(CONFLICT[u.id]))).map(u=>u.id);
   if (pool.length < free) return {error:"Not enough eligible champions. Loosen the cost limit or remove some bans."};
   const need = {"2":2,"3":3,"4":4}[S.jazz]||0;
   const jazzAvail = pool.filter(i=>UNITS[i].traits.includes("Jazz")).length + locked.filter(i=>UNITS[i].traits.includes("Jazz")).length + (S.emblems.Jazz||0);
