@@ -28,9 +28,11 @@ const PLAY_HINTS = {
   fast9:"Push to 9 (Smeech needs it): 4/5/7-cost carries and tanks; cheap units are only there for traits."
 };
 const FOCUS_HINTS = {
-  traits:"Mostly traits and Jazz bonus; board strength only breaks ties.",
+  traits:"Traits and Jazz bonus decide; board strength only breaks ties.",
+  leantraits:"Traits first, but a weak carry or tank costs a trait or so.",
   balanced:"Traits and board strength count about the same.",
-  play:"Strong carry and tank first, traits second."
+  leanplay:"Board strength first; still takes extra traits when the carry and tank stay strong.",
+  play:"Strong carry and tank first; traits only break ties."
 };
 const GOAL_HINTS = {
   wide:"Most active traits. Best when Jazz is on, since each active trait adds to the Jazz bonus.",
@@ -43,7 +45,7 @@ function renderControls(){
   seg("collabNeed", [[0,"Collab: any"],[3,"3"],[5,"5"]], "collabNeed", refresh);
   seg("smeech", [["auto","Auto"],["in","Include"],["out","Exclude"]], "smeech", refresh);
   seg("play", [["auto","Auto"],["reroll","Reroll"],["fast8","Fast 8"],["fast9","Fast 9"]], "play", refresh);
-  seg("focus", [["traits","Traits"],["balanced","Balanced"],["play","Strong board"]], "focus", refresh);
+  seg("focus", [["traits","Traits"],["leantraits","Lean traits"],["balanced","Balanced"],["leanplay","Lean board"],["play","Strong board"]], "focus", refresh);
   seg("goal", [["wide","Wide"],["balanced","Balanced"],["deep","Deep"]], "goal", refresh);
   seg("maxcost", [[3,"≤3"],[4,"≤4"],[5,"≤5"],[7,"7"]], "maxcost", refresh);
   document.getElementById("crown").checked = S.crown;

@@ -98,7 +98,7 @@ function fastScore(ids){
    Meta check (op.gg / tactics.tools, patch 19.1b): fast 8/9 comps run 4-5 cost carries with
    4-5 cost tanks and ~2 itemized frontliners; reroll comps carry with 1-3 costs at level 5-7.
    Score 0-100 for how well the board fits its playstyle. */
-const FOCUS_W = {traits:4, balanced:12, play:24};
+const FOCUS_W = {traits:4, leantraits:8, balanced:12, leanplay:18, play:24};
 const ROLE = UNITS.map(u=>BUILDS[u.name].role);
 const PLAY_PTS = {
   fast:   {carry:{1:0,2:4,3:14,4:30,5:32,7:34}, carry2:{1:0,2:3,3:8,4:14,5:15,7:15}, tank:{1:4,2:6,3:12,4:22,5:24,7:24}, tank2:{1:3,2:4,3:7,4:10,5:10,7:10}},
