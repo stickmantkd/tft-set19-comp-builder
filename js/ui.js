@@ -73,8 +73,8 @@ function renderSpares(){
     const row = document.createElement("div"); row.className = "spare"+(n?" on":"");
     row.innerHTML = `${compIcon(name)}<span class="name">${name}</span><span class="ctl"><button type="button" aria-label="Remove a ${name}" ${n?"":"disabled"}>−</button><span class="n">${n}</span><button type="button" aria-label="Add a ${name}" ${n>=4?"disabled":""}>+</button></span>`;
     const [minus,,plus] = row.querySelector(".ctl").children;
-    minus.onclick = ()=>{ S[key]=Math.max(0,n-1); save(); renderSpares(); if (lastRes) document.getElementById("go").click(); };
-    plus.onclick = ()=>{ S[key]=Math.min(4,n+1); save(); renderSpares(); if (lastRes) document.getElementById("go").click(); };
+    minus.onclick = ()=>{ S[key]=Math.max(0,n-1); save(); renderSpares(); };
+    plus.onclick = ()=>{ S[key]=Math.min(4,n+1); save(); renderSpares(); };
     el.appendChild(row);
   }
 }
