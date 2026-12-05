@@ -20,11 +20,16 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 
 .app{min-height:100vh}
-.rail{background:var(--rail);border-bottom:1px solid var(--line);padding:18px clamp(14px,2vw,28px) 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px 26px;align-items:start;grid-auto-flow:row dense}
+.rail{background:var(--rail);border-bottom:1px solid var(--line);padding:18px clamp(14px,2vw,28px) 20px;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));--cols:1;gap:16px 26px;align-items:start;grid-auto-flow:row dense}
 .rail-head{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .rail .group{margin:0;min-width:0}
 .rail .group.wide{grid-column:1/-1}
-@media (min-width:1500px){.rail .group.wide{grid-column:span 3}}
+/* fixed column counts so Emblems + Unlockables always share a row on wide screens */
+@media (min-width:640px){.rail{--cols:2}}
+@media (min-width:900px){.rail{--cols:3}}
+@media (min-width:1200px){.rail{--cols:4} .rail .group.emb-group{grid-column:span 3} .rail .group.unl-group{grid-column:1/-1}}
+@media (min-width:1480px){.rail{--cols:5} .rail .group.emb-group{grid-column:span 3} .rail .group.unl-group{grid-column:span 2}}
+@media (min-width:1780px){.rail{--cols:6} .rail .group.emb-group,.rail .group.unl-group{grid-column:span 3}}
 .rail .group.wide .emblems{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .rail .group.wide .unlock-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));max-height:172px;align-content:start}
 .main{padding:22px clamp(14px,2vw,28px) 60px;min-width:0}
