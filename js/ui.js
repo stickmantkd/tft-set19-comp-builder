@@ -52,6 +52,7 @@ function renderControls(){
   seg("unlockMode", [["all","Assume all"],["mine","Mine only"],["none","None"]], "unlockMode", refresh);
 }
 function refresh(){
+  renderSpares();
   document.getElementById("jazzHint").textContent = JAZZ_HINTS[S.jazz];
   document.getElementById("goalHint").textContent = GOAL_HINTS[S.goal];
   document.getElementById("playHint").textContent = PLAY_HINTS[S.play];
@@ -63,6 +64,36 @@ function refresh(){
   renderEmblems(); renderPool();
 }
 document.getElementById("crown").onchange=e=>{S.crown=e.target.checked;save();refresh();};
+const compIcon = name => `<img class="cico" src="art/components/${COMPONENT_ICON[name]}.png" alt="${name}" title="${name}" loading="lazy">`;
+let lastRes = null;
+function renderSpares(){
+  const el = document.getElementById("spares"); el.innerHTML = "";
+  for (const [key, name] of [["spat","Spatula"],["pan","Frying Pan"]]){
+    const n = S[key]||0;
+    const row = document.createElement("div"); row.className = "spare"+(n?" on":"");
+    row.innerHTML = `${compIcon(name)}<span class="name">${name}</span><span class="ctl"><button type="button" aria-label="Remove a ${name}" ${n?"":"disabled"}>−</button><span class="n">${n}</span><button type="button" aria-label="Add a ${name}" ${n>=4?"disabled":""}>+</button></span>`;
+    const [minus,,plus] = row.querySelector(".ctl").children;
+    minus.onclick = ()=>{ S[key]=Math.max(0,n-1); save(); renderSpares(); if (lastRes && !lastRes.error) renderResults(lastRes); };
+    plus.onclick = ()=>{ S[key]=Math.min(4,n+1); save(); renderSpares(); if (lastRes && !lastRes.error) renderResults(lastRes); };
+    el.appendChild(row);
+  }
+}
+/* craft advice line for one comp */
+function craftHTML(ids){
+  const adv = craftAdvice(ids); if (!adv) return "";
+  if (!adv.steps.length){
+    const c = adv.closest;
+    const near = c ? ` Closest: ${compIcon(c.base)}<i>+</i>${compIcon(c.comp)} ${c.trait} Emblem puts ${c.trait} at ${c.after}, ${c.short} short of ${c.next}.` : "";
+    return `<div class="craft"><span class="craft-lbl">Craft</span><span class="craft-none">No craftable emblem reaches a new tier on this board, so hold it.${near}</span></div>`;
+  }
+  const parts = adv.steps.map(st=>{
+    if (st.kind==="slot") return `<span class="craft-step" title="${st.item}: +1 team size">${compIcon(st.pair[0])}<i>+</i>${compIcon(st.pair[1])}<b>${st.item}</b><em>+1 slot: add ${UNITS[st.add].name}</em></span>`;
+    const gain = st.tierUp ? `${st.trait} ${st.before} to ${st.after}, new tier` : `${st.trait} ${st.before} to ${st.after}`;
+    return `<span class="craft-step${st.tierUp?" up":""}" title="${st.base} + ${st.comp}">${compIcon(st.base)}<i>+</i>${compIcon(st.comp)}<b>${st.trait} Emblem</b><em>${gain}</em></span>`;
+  }).join("");
+  const left = adv.left.spat + adv.left.pan;
+  return `<div class="craft"><span class="craft-lbl">Craft</span>${parts}${left?`<span class="craft-none">${left} left over: nothing else helps this board.</span>`:""}</div>`;
+}
 const UNLOCK_HINTS = {
   all:"Every unlockable can appear, as long as you meet its level requirement.",
   mine:"Only the unlockables you tick below can appear. Tick a unit once you've unlocked it this game.",
@@ -283,6 +314,7 @@ function renderResults(res){
       </div>
       <div class="units">${unitsHTML}</div>
       ${itemsHTML}
+      ${craftHTML(c.ids)}
       <div class="traits">${traitsHTML}</div>
       ${play.notes.length?`<p class="note warn">${play.notes.join(" · ")}</p>`:""}
       ${wastedTxt?`<p class="note">No unit can hold: ${wastedTxt} emblem. Swap in a unit without that trait.</p>`:""}
@@ -303,7 +335,7 @@ function renderResults(res){
 
 document.getElementById("go").onclick=()=>{
   const b=document.getElementById("go"); b.disabled=true; b.textContent="Building…";
-  setTimeout(()=>{ const t=performance.now(); const res=search(); renderResults(res); b.disabled=false; b.textContent="Build comps";
+  setTimeout(()=>{ const t=performance.now(); const res=search(); lastRes=res; renderResults(res); b.disabled=false; b.textContent="Build comps";
     document.getElementById("resTitle").scrollIntoView({behavior:"smooth"}); console.log("search ms", Math.round(performance.now()-t)); }, 20);
 };
 

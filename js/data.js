@@ -295,3 +295,17 @@ CONFLICT[ak1]=ak2; CONFLICT[ak2]=ak1;
 /* In-game Team Planner IDs (Blitz unit data, utils.iesdev.com tftTest/set19, Dec 2026).
    Team code = "02" + ten 3-digit hex IDs ("000" = empty) + "TFTSet19". */
 const PLANNER_ID = {"Elise":1021,"Gnar":1026,"Katarina":1036,"Kayn":1038,"Kennen":1039,"Kobuko":1040,"Lillia":1043,"Neeko":1052,"Olaf":1095,"Sett":1064,"Taric":1072,"Varus":1078,"Yunara":1088,"Ziggs":1092,"Zoe":1093,"Annie":1008,"Ashe":1010,"Camille":1016,"Ezreal":1023,"Gragas":1027,"Illaoi":1029,"Jax":1031,"Karthus":1035,"Lucian":1045,"Lulu":1046,"Lux":1047,"Nasus":1098,"Qiyana":1057,"Renata Glasc":1059,"Renekton":1060,"Samira":1061,"Seraphine":1063,"Tristana":1076,"Amumu":1007,"Bard":1012,"Braum":1014,"Briar":1015,"Draven":1018,"Ekko":1020,"Evelynn":1022,"Galio":1024,"K'Sante":1041,"Kai'Sa":1034,"Malzahar":1048,"Senna":1062,"Swain":1069,"Syndra":1070,"Tibbers":1075,"Viego":1081,"Ahri":1001,"Alistar":1005,"Alune":1006,"Aurora":1011,"Garen":1025,"Graves":1097,"Jhin":1032,"Jinx":1033,"Kayle":1037,"Leona":1042,"Locke":1044,"Mel":1049,"Shyvana":1065,"Thresh":1074,"Vayne":1079,"Wukong":1083,"Xayah":1084,"Yasuo":1085,"Yone":1086,"Yorick":1087,"Yuumi":1089,"Zac":1090,"Akali (K/DA)":1004,"Akali (True Damage)":1002,"Aphelios":1009,"Dr. Mundo":1019,"Gwen":1028,"Janna":1030,"Lee Sin":1103,"Miss Fortune":1050,"Mordekaiser":1099,"Nidalee":1053,"Nunu & Willump":1054,"Pyke":1056,"Rell":1058,"Taliyah":1071,"Teemo":1073,"Twisted Fate":1077,"Vi":1080,"Vladimir":1082,"Zeri":1091,"Baron Nashor":1013,"Rakan":1096,"Smeech":1066,"Sona":1068};
+
+/* Emblem crafting (Blitz Set 19 item data). Spatula + component = origin emblem, Frying Pan + component = class emblem.
+   Any two of Spatula/Pan = +1 team size (Spatula+Spatula Crown, Spatula+Pan Cape, Pan+Pan Shield).
+   Jazz, Hyperpop, Choreographer, Juggernaut, Manager and True Damage emblems cannot be crafted. */
+const COMPONENT_ICON = {"B.F. Sword":"BFSword","Chain Vest":"ChainVest","Giant's Belt":"GiantsBelt","Needlessly Large Rod":"NeedlesslyLargeRod",
+  "Negatron Cloak":"NegatronCloak","Recurve Bow":"RecurveBow","Sparring Gloves":"SparringGloves","Tear of the Goddess":"TearOfTheGoddess",
+  "Spatula":"Spatula","Frying Pan":"FryingPan"};
+const EMBLEM_RECIPES = {
+  "Spatula":    {"Sparring Gloves":"Rock","Chain Vest":"Heartsteel","Giant's Belt":"Illbeats","Negatron Cloak":"Ionic Spark",
+                 "Needlessly Large Rod":"K/DA","Tear of the Goddess":"Beach Pop","B.F. Sword":"Pentakill","Recurve Bow":"Classical"},
+  "Frying Pan": {"Needlessly Large Rod":"Arcanist","Chain Vest":"Bodyguard","Giant's Belt":"Frontman","B.F. Sword":"Hitmaker",
+                 "Negatron Cloak":"Slayer","Tear of the Goddess":"Prodigy","Sparring Gloves":"Renegade","Recurve Bow":"Swiftstriker"}
+};
+const SLOT_ITEM = {"Spatula+Spatula":"Tactician's Crown","Frying Pan+Spatula":"Tactician's Cape","Frying Pan+Frying Pan":"Tactician's Shield"};

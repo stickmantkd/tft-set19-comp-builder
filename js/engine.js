@@ -1,6 +1,6 @@
 /* Comp engine: settings state, eligibility, scoring, search, item plan. No rendering. */
 /* ---------- STATE ---------- */
-const DEFAULTS = {level:9, crown:false, jazz:"2", goal:"wide", maxcost:7, unlockMode:"all", unlocked:{}, smeech:"auto", play:"auto", focus:"balanced", poolOpen:false, collab:0, collabNeed:0, emblems:{}, pin:{}};
+const DEFAULTS = {level:9, crown:false, jazz:"2", goal:"wide", maxcost:7, unlockMode:"all", unlocked:{}, smeech:"auto", play:"auto", focus:"balanced", poolOpen:false, spat:0, pan:0, collab:0, collabNeed:0, emblems:{}, pin:{}};
 let stored = {};
 try { stored = JSON.parse(localStorage.getItem("tft19-builder")||"{}"); } catch(e) {}
 let S = Object.assign({}, DEFAULTS, stored);
@@ -248,3 +248,72 @@ function assignEmblems(ev, avoid){
   return holders;
 }
 function fmt(x){ return (Math.round(x*100)/100).toString(); }
+
+/* ---------- EMBLEM CRAFTING ADVICE ----------
+   Greedy: with the spare Spatulas/Pans, pick the craft that raises this board's score most, then the next.
+   A pair of Spatula/Pan can instead become a +1 team slot item (best extra unit is added). */
+function scoreWithEmblems(ids, extra){
+  const keepE = EMB, keepL = EMB_LIST;
+  EMB = Int16Array.from(keepE); EMB_LIST = keepL.slice();
+  for (const [ti,n] of Object.entries(extra)){ if (!EMB[ti]) EMB_LIST.push(+ti); EMB[ti] += n; }
+  const sc = fastScore(ids);
+  EMB = keepE; EMB_LIST = keepL;
+  return sc;
+}
+function traitCount(ids, trait, extra){
+  const ti = TIDX[trait]; let base = ids.filter(i=>UT[i].includes(ti)).length;
+  const emb = (EMB[ti]||0) + (extra[ti]||0);
+  return base + Math.min(emb, ids.length - base);
+}
+function craftAdvice(ids){
+  let spat = S.spat, pan = S.pan; if (!spat && !pan) return null;
+  prepEmblems();
+  const extra = {}; let team = ids.slice(); const steps = [];
+  let cur = scoreWithEmblems(team, extra);
+  const pool = UNITS.filter(u=>eligible(u) && u.slots===1 && S.pin[u.id]!=="ban").map(u=>u.id);
+  while (spat + pan > 0){
+    let best = null;
+    for (const base of ["Spatula","Frying Pan"]){
+      if ((base==="Spatula" ? spat : pan) < 1) continue;
+      for (const [comp, trait] of Object.entries(EMBLEM_RECIPES[base])){
+        const ti = TIDX[trait]; const ex = {...extra, [ti]:(extra[ti]||0)+1};
+        const sc = scoreWithEmblems(team, ex);
+        if (!best || sc > best.sc) best = {kind:"emblem", base, comp, trait, ti, sc, ex};
+      }
+    }
+    if (spat + pan >= 2){
+      const pair = spat>=2 ? ["Spatula","Spatula"] : pan>=2 && !spat ? ["Frying Pan","Frying Pan"] : ["Frying Pan","Spatula"];
+      for (const u of pool){
+        if (team.includes(u) || (CONFLICT[u]!==undefined && team.includes(CONFLICT[u]))) continue;
+        const sc = scoreWithEmblems(team.concat(u), extra);
+        if (!best || sc > best.sc) best = {kind:"slot", pair, item:SLOT_ITEM[pair.join("+")], add:u, sc};
+      }
+    }
+    if (!best || best.sc <= cur + 1e-9) break;
+    if (best.kind==="emblem"){
+      const before = traitCount(team, best.trait, extra), after = traitCount(team, best.trait, best.ex);
+      steps.push({...best, before, after, bp:TRAITS[best.trait].bp,
+        tierUp: tierOf(best.trait, after) > tierOf(best.trait, before)});
+      Object.assign(extra, best.ex);
+      if (best.base==="Spatula") spat--; else pan--;
+    } else {
+      steps.push(best); team = team.concat(best.add);
+      for (const b of best.pair){ if (b==="Spatula") spat--; else pan--; }
+    }
+    cur = best.sc;
+  }
+  // nothing reached a breakpoint: name the craft that gets closest (fewest units short of its next tier)
+  let closest = null;
+  if (!steps.length){
+    for (const base of ["Spatula","Frying Pan"]){
+      if ((base==="Spatula" ? S.spat : S.pan) < 1) continue;
+      for (const [comp, trait] of Object.entries(EMBLEM_RECIPES[base])){
+        const ti = TIDX[trait], after = traitCount(team, trait, {[ti]:1});
+        const next = TRAITS[trait].bp.find(b=>b>after); if (next===undefined) continue;
+        const short = next - after;
+        if (!closest || short < closest.short) closest = {base, comp, trait, after, next, short};
+      }
+    }
+  }
+  return {steps, left:{spat, pan}, closest};
+}
