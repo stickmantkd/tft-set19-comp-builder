@@ -49,7 +49,7 @@ function renderControls(){
   seg("goal", [["wide","Wide"],["balanced","Balanced"],["deep","Deep"]], "goal", refresh);
   seg("maxcost", [[3,"≤3"],[4,"≤4"],[5,"≤5"],[7,"7"]], "maxcost", refresh);
   document.getElementById("crown").checked = S.crown;
-  seg("unlockMode", [["all","Assume all"],["mine","Mine only"],["none","None"]], "unlockMode", refresh);
+  seg("unlockMode", [["all","All"],["mine","Mine only"],["none","None"]], "unlockMode", refresh);
 }
 function refresh(){
   renderSpares();
@@ -92,23 +92,24 @@ function craftHTML(ev, holders){
   return `<div class="craft"><span class="craft-lbl">Craft</span>${parts.join("")}</div>`;
 }
 const UNLOCK_HINTS = {
-  all:"Every unlockable can appear, as long as you meet its level requirement.",
-  mine:"Only the unlockables you tick below can appear. Tick a unit once you've unlocked it this game.",
-  none:"No unlockable units."
+  all:"All selected: every unlockable can appear (level requirements still apply). Click an icon to start your own list from here.",
+  mine:"Your list: only the unlockables you tick can appear. It's remembered when you switch to All or None.",
+  none:"None selected: no unlockable units. Click an icon to start your own list."
 };
 document.addEventListener("input", e=>{ if (e.target.id==="unlockFind") renderUnlocks(); });
+document.getElementById("clearUnlock").onclick = ()=>{ S.unlocked = {}; S.unlockMode = "mine"; save(); renderControls(); refresh(); };
 function renderUnlocks(){
   const list = UNITS.filter(u=>u.unlock);
   document.getElementById("unlockHint").textContent = UNLOCK_HINTS[S.unlockMode];
-  document.getElementById("unlockCount").textContent = `${list.filter(u=>S.unlocked[u.id]).length}/${list.length} unlocked`;
+  const isOn = u => S.unlockMode==="all" ? true : S.unlockMode==="none" ? false : !!S.unlocked[u.id];
+  document.getElementById("unlockCount").textContent = `${list.filter(isOn).length}/${list.length} selected`;
   const el = document.getElementById("unlockList"); el.innerHTML="";
   const find = document.getElementById("unlockFind");
-  el.style.display = find.style.display = S.unlockMode==="none" ? "none" : "";
   const q = find.value.trim().toLowerCase();
   const shown = list.filter(u=>!q || [u.name, ...u.traits, UNLOCK_HOW[u.name]||"", u.cost+"-cost"].some(x=>x.toLowerCase().includes(q)));
   if (!shown.length) el.innerHTML = `<p class="hint" style="margin:4px 2px">No unlockable matches “${q.replace(/[<>&"]/g,"")}”.</p>`;
   for (const u of shown){
-    const on = !!S.unlocked[u.id];
+    const on = isOn(u);
     const b = document.createElement("button"); b.type="button";
     b.className = "ul"+(on?" on":"");
     b.style.setProperty("--cc", `var(--c${u.cost===7?5:u.cost})`);
@@ -118,7 +119,12 @@ function renderUnlocks(){
     b.dataset.tip = `${u.name} · ${u.cost}-cost${on?" · unlocked":""}
 ${how}`;
     b.innerHTML = iconHTML(u,"uico");
-    b.onclick = ()=>{ if(on) delete S.unlocked[u.id]; else S.unlocked[u.id]=true; if(S.unlockMode==="all") S.unlockMode="mine"; save(); renderControls(); refresh(); };
+    b.onclick = ()=>{
+      // clicking while on All/None turns that preset into your own list, then toggles this unit
+      if (S.unlockMode!=="mine"){ S.unlocked = {}; if (S.unlockMode==="all") for (const x of list) S.unlocked[x.id]=true; S.unlockMode="mine"; }
+      if (S.unlocked[u.id]) delete S.unlocked[u.id]; else S.unlocked[u.id]=true;
+      save(); renderControls(); refresh();
+    };
     el.appendChild(b);
   }
 }
