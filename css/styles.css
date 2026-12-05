@@ -78,6 +78,14 @@ h1 span{color:var(--brass)}
 .stat{display:flex;flex-direction:column;line-height:1.15}
 .stat b{font:700 1rem var(--display)}
 .stat span{font-size:.68rem;color:var(--ink-3)}
+.playread{display:flex;align-items:center;gap:8px;border:1px solid var(--line-2);border-radius:9px;padding:4px 10px 4px 5px;cursor:help}
+.playread > b{display:grid;place-items:center;width:26px;height:26px;border-radius:6px;font:800 .95rem var(--display);background:var(--raise);color:var(--ink)}
+.playread.gS > b{background:var(--prism);color:#14101c}
+.playread.gA > b{background:var(--gold);color:#1a1204}
+.playread.gB > b{background:var(--silver);color:#0f141a}
+.playread.gC > b{background:var(--bronze);color:#1a0f06}
+.playread.gD > b{background:#5a2a31;color:#ffc6cc}
+.note.warn{color:#e6a6ad}
 .jazzread{margin-left:auto;display:flex;gap:12px;align-items:center;background:#221c12;border:1px solid #4a3a1c;border-radius:9px;padding:4px 11px}
 .jazzread .stat b{color:var(--brass)}
 .jazzread .stat span{color:#c9b089}

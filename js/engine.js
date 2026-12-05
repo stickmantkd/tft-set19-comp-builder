@@ -1,6 +1,6 @@
 /* Comp engine: settings state, eligibility, scoring, search, item plan. No rendering. */
 /* ---------- STATE ---------- */
-const DEFAULTS = {level:9, crown:false, jazz:"2", goal:"wide", maxcost:7, unlockMode:"all", unlocked:{}, smeech:"auto", collab:0, collabNeed:0, emblems:{}, pin:{}};
+const DEFAULTS = {level:9, crown:false, jazz:"2", goal:"wide", maxcost:7, unlockMode:"all", unlocked:{}, smeech:"auto", play:"auto", focus:"balanced", collab:0, collabNeed:0, emblems:{}, pin:{}};
 let stored = {};
 try { stored = JSON.parse(localStorage.getItem("tft19-builder")||"{}"); } catch(e) {}
 let S = Object.assign({}, DEFAULTS, stored);
@@ -91,7 +91,55 @@ function fastScore(ids){
     if(!tier) continue; if(TUNI[t]) uniq++; else { nonUnique++; tierSum+=tier; depth+=bp[tier-1]; }
   }
   const jc=CNT[JAZZ_I]; let jt=0; while(jt<3 && jc>=TBP[JAZZ_I][jt]) jt++;
-  return scoreParts(nonUnique, uniq, tierSum, depth, cost, jc, jt, CNT[TIDX["Collab"]]);
+  return scoreParts(nonUnique, uniq, tierSum, depth, cost, jc, jt, CNT[TIDX["Collab"]]) + FOCUS_W[S.focus]*playEval(ids, CNT).score;
+}
+
+/* ---------- PLAYABILITY ----------
+   Meta check (op.gg / tactics.tools, patch 19.1b): fast 8/9 comps run 4-5 cost carries with
+   4-5 cost tanks and ~2 itemized frontliners; reroll comps carry with 1-3 costs at level 5-7.
+   Score 0-100 for how well the board fits its playstyle. */
+const FOCUS_W = {traits:4, balanced:12, play:24};
+const ROLE = UNITS.map(u=>BUILDS[u.name].role);
+const PLAY_PTS = {
+  fast:   {carry:{1:0,2:4,3:14,4:30,5:32,7:34}, carry2:{1:0,2:3,3:8,4:14,5:15,7:15}, tank:{1:4,2:6,3:12,4:22,5:24,7:24}, tank2:{1:3,2:4,3:7,4:10,5:10,7:10}},
+  reroll: {carry:{1:26,2:30,3:30,4:12,5:8,7:0},  carry2:{1:10,2:12,3:12,4:8,5:6,7:4},  tank:{1:16,2:20,3:22,4:18,5:16,7:12}, tank2:{1:6,2:8,3:8,4:8,5:8,7:6}}
+};
+const PLAY_LABEL = {reroll:"Reroll", fast8:"Fast 8", fast9:"Fast 9"};
+const playStyle = ()=> S.play!=="auto" ? S.play : (S.level<=7 ? "reroll" : S.level===8 ? "fast8" : "fast9");
+function activeTraitsOf(id, cnt){
+  let n=0; for (const t of UT[id]){ if (TUNI[t]) continue; const bp=TBP[t]; if (cnt[t]>=bp[0]) n++; } return n;
+}
+/* cnt = trait counts for this board (CNT filled by fastScore) */
+function playEval(ids, cnt){
+  const style = playStyle(), P = PLAY_PTS[style==="reroll"?"reroll":"fast"];
+  const pick = (role, table)=> ids.filter(i=>role.includes(ROLE[i])).sort((a,b)=>table[UNITS[b].cost]-table[UNITS[a].cost] || UNITS[b].cost-UNITS[a].cost);
+  const carries = pick(["AD","AP"], P.carry), tanks = pick(["tank"], P.tank);
+  const carry = carries[0], carry2 = carries[1] ?? ids.find(i=>ROLE[i]==="util"), tank = tanks[0], tank2 = tanks[1];
+  const notes = [];
+  let sc = 0;
+  if (carry===undefined) notes.push("No real carry");
+  else {
+    sc += P.carry[UNITS[carry].cost];
+    const syn = activeTraitsOf(carry, cnt);
+    sc += syn>=2 ? 10 : syn===1 ? 6 : 0;
+    if (!syn) notes.push(`${UNITS[carry].name} has no active trait`);
+    if (style!=="reroll" && UNITS[carry].cost<=3) notes.push(`Main carry is only ${UNITS[carry].cost}-cost`);
+    if (style==="reroll" && UNITS[carry].cost>=4) notes.push("Carry is too expensive to reroll");
+  }
+  if (carry2!==undefined) sc += P.carry2[UNITS[carry2].cost];
+  if (tank===undefined) notes.push("No tank");
+  else { sc += P.tank[UNITS[tank].cost]; if (style!=="reroll" && UNITS[tank].cost<=3) notes.push(`Main tank is only ${UNITS[tank].cost}-cost`); }
+  if (tank2!==undefined) sc += P.tank2[UNITS[tank2].cost];
+  if (tanks.length<2){ sc -= 10; notes.push("Thin frontline"); }
+  if (tanks.length>4) sc -= 4*(tanks.length-4);
+  if (carries.length>4) sc -= 3*(carries.length-4);
+  if (style!=="reroll"){
+    const big = ids.filter(i=>UNITS[i].cost>=4).length;
+    sc += Math.min(style==="fast9"?12:9, big*(style==="fast9"?2:1.5));
+  }
+  sc = Math.max(0, Math.min(100, sc));
+  const grade = sc>=85?"S":sc>=72?"A":sc>=58?"B":sc>=45?"C":"D";
+  return {score:sc, grade, style, carry, carry2, tank, tank2, notes};
 }
 
 /* ---------- SEARCH (simulated annealing, many restarts) ---------- */
@@ -127,7 +175,7 @@ function search(){
     const shuffled = pool.slice().sort(()=>Math.random()-.5);
     const cur = []; const inSet = new Set(locked);
     for (const c of shuffled){ if(cur.length>=free) break; if(conflictOK(inSet,c)){cur.push(c); inSet.add(c);} }
-    if (free===0){ const ev=evaluate(locked); found.set("L",{ids:locked.slice(),ev,s:score(ev)}); break; }
+    if (free===0){ const ev=evaluate(locked); found.set("L",{ids:locked.slice(),ev,s:fastScore(locked)}); break; }
     let curS = fastScore(locked.concat(cur));
     let best = cur.slice(), bestS = curS;
     let T = 90;
@@ -169,15 +217,16 @@ function search(){
 }
 
 /* 2 carries (highest cost, carry role) + 1 tank get items */
-function itemPlan(team){
-  const byCost = (a,b)=>b.cost-a.cost || (BUILDS[b.name].items.filter(i=>!i.gen).length - BUILDS[a.name].items.filter(i=>!i.gen).length);
-  const carries = team.filter(u=>["AD","AP"].includes(BUILDS[u.name].role)).sort(byCost);
-  const utils = team.filter(u=>BUILDS[u.name].role==="util").sort(byCost);
-  const tanks = team.filter(u=>BUILDS[u.name].role==="tank").sort(byCost);
-  const picks = carries.concat(utils).slice(0,2).map(u=>({u, label: carries.indexOf(u)===0 ? "Main carry · "+ROLE_LABEL[BUILDS[u.name].role] : (BUILDS[u.name].role==="util"?"Support":"Second carry · "+ROLE_LABEL[BUILDS[u.name].role])}));
-  if (tanks[0]) picks.push({u:tanks[0], label:"Main tank"});
+function itemPlan(team, play){
+  const picks = [];
+  const add = (id, label)=>{ if (id!==undefined) picks.push({u:UNITS[id], label}); };
+  add(play.carry, "Main carry · "+(play.carry!==undefined?ROLE_LABEL[ROLE[play.carry]]:""));
+  if (play.carry2!==undefined) add(play.carry2, ROLE[play.carry2]==="util" ? "Support" : "Second carry · "+ROLE_LABEL[ROLE[play.carry2]]);
+  add(play.tank, "Main tank");
   return picks.map(p=>({...p, items:BUILDS[p.u.name].items}));
 }
+/* full playability readout for a finished board */
+function playOf(ids){ fastScore(ids); return playEval(ids, CNT); }
 
 /* ---------- RESULT HELPERS ---------- */
 function tierClass(trait, tier){

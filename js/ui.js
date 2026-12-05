@@ -21,6 +21,17 @@ const SMEECH_HINTS = {
   in:"Every comp includes Smeech. He unlocks at level 9 once you have 9+ non-unique traits active.",
   out:"Smeech is never used."
 };
+const PLAY_HINTS = {
+  auto:"Picks the playstyle from your level: 7 or lower is reroll, 8 is fast 8, 9+ is fast 9.",
+  reroll:"Cheap carries (1–3 cost) you 3-star at level 5–7, with sturdy low-cost tanks.",
+  fast8:"Roll at level 8: 4/5-cost carry and 4/5-cost tank, like the Vayne, Kayle and Jhin meta comps.",
+  fast9:"Push to 9 (Smeech needs it): 4/5/7-cost carries and tanks; cheap units are only there for traits."
+};
+const FOCUS_HINTS = {
+  traits:"Mostly traits and Jazz bonus; board strength only breaks ties.",
+  balanced:"Traits and board strength count about the same.",
+  play:"Strong carry and tank first, traits second."
+};
 const GOAL_HINTS = {
   wide:"Most active traits. Best when Jazz is on, since each active trait adds to the Jazz bonus.",
   balanced:"Many traits, but higher breakpoints are worth more.",
@@ -31,6 +42,8 @@ function renderControls(){
   seg("jazz", [["off","Exclude"],["any","Best"],["2","2"],["3","3"],["4","4"]], "jazz", refresh);
   seg("collabNeed", [[0,"Collab: any"],[3,"3"],[5,"5"]], "collabNeed", refresh);
   seg("smeech", [["auto","Auto"],["in","Include"],["out","Exclude"]], "smeech", refresh);
+  seg("play", [["auto","Auto"],["reroll","Reroll"],["fast8","Fast 8"],["fast9","Fast 9"]], "play", refresh);
+  seg("focus", [["traits","Traits"],["balanced","Balanced"],["play","Strong board"]], "focus", refresh);
   seg("goal", [["wide","Wide"],["balanced","Balanced"],["deep","Deep"]], "goal", refresh);
   seg("maxcost", [[3,"≤3"],[4,"≤4"],[5,"≤5"],[7,"7"]], "maxcost", refresh);
   document.getElementById("crown").checked = S.crown;
@@ -39,6 +52,8 @@ function renderControls(){
 function refresh(){
   document.getElementById("jazzHint").textContent = JAZZ_HINTS[S.jazz];
   document.getElementById("goalHint").textContent = GOAL_HINTS[S.goal];
+  document.getElementById("playHint").textContent = PLAY_HINTS[S.play];
+  document.getElementById("focusHint").textContent = FOCUS_HINTS[S.focus];
   document.getElementById("smeechHint").textContent = SMEECH_HINTS[S.smeech];
   document.getElementById("collabNeed").style.display = S.collab ? "" : "none";
   renderUnlocks();
@@ -200,10 +215,10 @@ function renderResults(res){
   if (res.error){ el.innerHTML=`<div class="err">${res.error}</div>`; return; }
   if (!res.picked.length){ el.innerHTML=`<div class="empty">No comps found. Try loosening the settings.</div>`; return; }
   const jazzLabel = {off:"no Jazz",any:"best Jazz","2":"Jazz 2","3":"Jazz 3","4":"Jazz 4"}[S.jazz];
-  document.getElementById("resMeta").textContent=`Level ${S.level}${S.crown?" +1":""} · ${res.N} units · ${jazzLabel} · ${res.explored} distinct boards explored`;
+  document.getElementById("resMeta").textContent=`Level ${S.level}${S.crown?" +1":""} · ${res.N} units · ${PLAY_LABEL[playStyle()]} · ${jazzLabel} · ${res.explored} distinct boards explored`;
   const wrap=document.createElement("div"); wrap.className="comps";
   res.picked.forEach((c,idx)=>{
-    const ev=c.ev; const plan=itemPlan(ev.team);
+    const ev=c.ev; const play=playOf(c.ids); const plan=itemPlan(ev.team, play);
     const holders=assignEmblems(ev, new Set(plan.map(p=>p.u.id)));
     const itemsHTML = plan.length ? `<div class="items">${plan.map(p=>`
       <div class="ih" style="--cc:var(--c${p.u.cost===7?5:p.u.cost})">
@@ -238,12 +253,14 @@ function renderResults(res){
         <span class="rank">${String.fromCharCode(65+idx)}</span>
         <div class="stat"><b>${ev.nonUnique}</b><span>active traits${ev.active>ev.nonUnique?` (+${ev.active-ev.nonUnique} unique)`:""}</span></div>
         <div class="stat"><b>${ev.cost}</b><span>total cost</span></div>
+        <div class="playread g${play.grade}" title="${play.notes.length?play.notes.join(' · '):'Carry and tank fit this playstyle'}"><b>${play.grade}</b><div class="stat"><b>${PLAY_LABEL[play.style]}</b><span>board strength ${Math.round(play.score)}/100</span></div></div>
         ${jazzHTML}
         <div class="comp-actions"><button class="btn" data-a="lock" type="button">Lock these units</button><button class="btn primary" data-a="code" type="button" title="Paste into the in-game Team Planner">Copy team code</button><button class="btn" data-a="copy" type="button" title="Units, traits and items as text">Copy text</button></div>
       </div>
       <div class="units">${unitsHTML}</div>
       ${itemsHTML}
       <div class="traits">${traitsHTML}</div>
+      ${play.notes.length?`<p class="note warn">${play.notes.join(" · ")}</p>`:""}
       ${wastedTxt?`<p class="note">No unit can hold: ${wastedTxt} emblem. Swap in a unit without that trait.</p>`:""}
       ${ev.jazzTier?`<p class="note"><b>Jazz ${[2,3,4][ev.jazzTier-1]}</b> counts ${ev.nonUnique} active non-unique traits, Jazz included.</p>`:""}`;
     div.querySelector('[data-a="lock"]').onclick=()=>{ for(const u of ev.team) S.pin[u.id]="lock"; save(); renderPool(); document.getElementById("poolTitle").scrollIntoView({behavior:"smooth"}); };
