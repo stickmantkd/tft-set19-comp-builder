@@ -140,13 +140,22 @@ document.getElementById("search").oninput=renderPool;
 document.getElementById("clearPool").onclick=()=>{S.pin={};save();renderPool();};
 
 /* ---------- COLLAB PICKER ---------- */
+/* search: commas or spaces between names; case, spaces and punctuation ignored ("ksante" finds K'Sante) */
+const normName = x => x.toLowerCase().replace(/[^a-z0-9]/g,"");
+function collabMatches(){
+  const words = document.getElementById("collabFind").value.split(/[,\s]+/).map(normName).filter(Boolean);
+  const groups = COLLAB_GROUPS.map((g,i)=>({g,n:i+1})).filter(({g})=>words.every(w=>g.some(c=>normName(c).includes(w))));
+  return {words, groups};
+}
 function renderCollab(){
   const sel = document.getElementById("collab");
-  const words = document.getElementById("collabFind").value.toLowerCase().split(",").map(s=>s.trim()).filter(Boolean);
-  const matches = COLLAB_GROUPS.map((g,i)=>({g,n:i+1})).filter(({g})=>words.every(w=>g.some(c=>c.toLowerCase().includes(w))));
-  sel.innerHTML = `<option value="0">${words.length?`${matches.length} matching group${matches.length===1?"":"s"}, pick one`:"No Collab group (only Sona)"}</option>` +
-    matches.map(({g,n})=>`<option value="${n}" ${S.collab===n?"selected":""}>#${n} · ${g.join(", ")}</option>`).join("");
-  if (S.collab && !matches.some(m=>m.n===S.collab)) sel.insertAdjacentHTML("beforeend", `<option value="${S.collab}" selected>#${S.collab} · ${COLLAB_GROUPS[S.collab-1].join(", ")}</option>`);
+  const {words, groups} = collabMatches();
+  const head = !words.length ? "No Collab group (only Sona)"
+    : groups.length ? `${groups.length} matching group${groups.length===1?"":"s"}${groups.length>1?", pick one":""}`
+    : "No group has all of those champions";
+  sel.innerHTML = `<option value="0">${head}</option>` +
+    groups.map(({g,n})=>`<option value="${n}" ${S.collab===n?"selected":""}>#${n} · ${g.join(", ")}</option>`).join("");
+  if (S.collab && !groups.some(m=>m.n===S.collab)) sel.insertAdjacentHTML("beforeend", `<option value="${S.collab}" selected>#${S.collab} · ${COLLAB_GROUPS[S.collab-1].join(", ")}</option>`);
   const hint = document.getElementById("collabHint");
   if (S.collab){
     const g = COLLAB_GROUPS[S.collab-1];
@@ -154,11 +163,14 @@ function renderCollab(){
       <span class="collab-members">${g.map(n=>{const u=UNITS.find(x=>x.name===n);return `<span style="--cc:var(--c${u.cost})">${iconHTML(u,"pico")}${n}</span>`;}).join("")}</span>`;
   } else hint.textContent = "Each game, 5–6 champions get the Collab trait. Type the ones you see in the shop to find your group.";
 }
-document.getElementById("collab").onchange=e=>{ S.collab=+e.target.value; save(); applyCollab(); renderCollab(); refresh(); };
+function setCollab(n){ if (S.collab===n) return; S.collab=n; save(); applyCollab(); refresh(); }
+document.getElementById("collab").onchange=e=>{ setCollab(+e.target.value); renderCollab(); };
 document.getElementById("collabFind").oninput=()=>{
+  const {words, groups} = collabMatches();
+  if (!words.length) {}                                         // cleared box: keep the chosen group
+  else if (groups.length===1) setCollab(groups[0].n);           // one match: pick it
+  else if (S.collab && !groups.some(m=>m.n===S.collab)) setCollab(0); // typed champs rule out the old group
   renderCollab();
-  const opts=document.getElementById("collab").options;
-  if (opts.length===2 && !S.collab){ S.collab=+opts[1].value; save(); applyCollab(); renderCollab(); refresh(); }
 };
 document.getElementById("clearCollab").onclick=()=>{ S.collab=0; document.getElementById("collabFind").value=""; save(); applyCollab(); renderCollab(); refresh(); };
 
