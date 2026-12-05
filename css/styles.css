@@ -151,10 +151,10 @@ h1 span{color:var(--brass)}
 .iico{width:24px;height:24px;border-radius:5px;flex:none;object-fit:cover}
 .iico.mono{font-size:.62rem;--cc:var(--ink-3)}
 .items-key{font-size:.72rem;color:var(--ink-3);margin:-6px 0 12px}
-.spares{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.spare{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:3px 3px 3px 4px;font-size:.8rem;color:var(--ink-2);min-height:32px}
+.spares{display:grid;grid-template-columns:1fr;gap:4px}
+.spare{display:flex;align-items:center;gap:6px;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:3px 3px 3px 4px;font-size:.8rem;color:var(--ink-2);min-height:32px}
 .spare.on{border-color:var(--brass-deep);color:var(--ink);background:#221c12}
-.spare .name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spare .name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spare .ctl{display:flex;align-items:center;gap:2px;flex:none}
 .spare .ctl button{width:22px;height:22px;border:0;border-radius:5px;background:var(--raise);color:var(--ink-2);font-weight:700;line-height:1;padding:0}
 .spare .ctl button:hover:not(:disabled){background:var(--line-2);color:var(--ink)}
