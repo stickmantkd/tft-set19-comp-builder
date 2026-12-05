@@ -149,6 +149,13 @@ document.getElementById("clearCollab").onclick=()=>{ S.collab=0; document.getEle
 
 /* ---------- RENDER RESULTS ---------- */
 /* plain-text version of a comp for pasting into chat/notes */
+/* in-game Team Planner code: "02" + 10 slots of 3-hex IDs + set tag. Highest cost first, so carries survive the 10-slot cap. */
+function teamCode(team){
+  const ids = team.slice().sort((a,b)=>b.cost-a.cost || a.name.localeCompare(b.name)).map(u=>PLANNER_ID[u.name]).filter(Boolean);
+  const slots = ids.slice(0,10).map(n=>n.toString(16).padStart(3,"0"));
+  while (slots.length<10) slots.push("000");
+  return {code:"02"+slots.join("")+"TFTSet19", dropped: Math.max(0, ids.length-10)};
+}
 function compText(letter, ev, sorted, holders, traitList, plan){
   const L = [];
   let head = `TFT Set 19 comp ${letter} · Level ${S.level}${S.crown?" (+1 slot)":""} · ${ev.nonUnique} active traits · ${ev.cost} total cost`;
@@ -168,9 +175,10 @@ function compText(letter, ev, sorted, holders, traitList, plan){
   }
   return L.join("\n");
 }
-function copyText(txt, btn){
+function copyText(txt, btn, label){
+  label = label || btn.textContent;
   const done = ok=>{
-    btn.textContent = ok ? "Copied" : "Press Ctrl+C"; setTimeout(()=>btn.textContent="Copy", 2200);
+    btn.textContent = ok ? "Copied" : "Press Ctrl+C"; setTimeout(()=>btn.textContent=label, 2200);
     if (ok) return;
     // clipboard blocked: show the text selected so it can be copied by hand
     const comp = btn.closest(".comp"); let box = comp.querySelector(".copybox");
@@ -231,7 +239,7 @@ function renderResults(res){
         <div class="stat"><b>${ev.nonUnique}</b><span>active traits${ev.active>ev.nonUnique?` (+${ev.active-ev.nonUnique} unique)`:""}</span></div>
         <div class="stat"><b>${ev.cost}</b><span>total cost</span></div>
         ${jazzHTML}
-        <div class="comp-actions"><button class="btn" data-a="lock" type="button">Lock these units</button><button class="btn" data-a="copy" type="button">Copy</button></div>
+        <div class="comp-actions"><button class="btn" data-a="lock" type="button">Lock these units</button><button class="btn primary" data-a="code" type="button" title="Paste into the in-game Team Planner">Copy team code</button><button class="btn" data-a="copy" type="button" title="Units, traits and items as text">Copy text</button></div>
       </div>
       <div class="units">${unitsHTML}</div>
       ${itemsHTML}
@@ -239,8 +247,13 @@ function renderResults(res){
       ${wastedTxt?`<p class="note">No unit can hold: ${wastedTxt} emblem. Swap in a unit without that trait.</p>`:""}
       ${ev.jazzTier?`<p class="note"><b>Jazz ${[2,3,4][ev.jazzTier-1]}</b> counts ${ev.nonUnique} active non-unique traits, Jazz included.</p>`:""}`;
     div.querySelector('[data-a="lock"]').onclick=()=>{ for(const u of ev.team) S.pin[u.id]="lock"; save(); renderPool(); document.getElementById("poolTitle").scrollIntoView({behavior:"smooth"}); };
+    div.querySelector('[data-a="code"]').onclick=(e)=>{
+      const tc = teamCode(ev.team);
+      copyText(tc.code, e.target, "Copy team code");
+      if (tc.dropped) e.target.title = `Team Planner holds 10 champions; ${tc.dropped} lowest-cost left out.`;
+    };
     div.querySelector('[data-a="copy"]').onclick=(e)=>{
-      copyText(compText(String.fromCharCode(65+idx), ev, sorted, holders, traitList, plan), e.target);
+      copyText(compText(String.fromCharCode(65+idx), ev, sorted, holders, traitList, plan) + String.fromCharCode(10) + "Team code: " + teamCode(ev.team).code, e.target, "Copy text");
     };
     wrap.appendChild(div);
   });

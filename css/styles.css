@@ -83,6 +83,8 @@ h1 span{color:var(--brass)}
 .jazzread .stat span{color:#c9b089}
 .comp-actions{display:flex;gap:6px}
 .btn{border:1px solid var(--line-2);background:var(--raise);border-radius:7px;padding:5px 9px;font-size:.76rem;font-weight:600;color:var(--ink-2);transition:background .15s,color .15s,border-color .15s}
+.btn.primary{background:var(--brass);border-color:var(--brass);color:var(--brass-ink)}
+.btn.primary:hover{filter:brightness(1.07);color:var(--brass-ink)}
 .btn:hover{color:var(--ink);border-color:var(--ink-3)}
 
 .units{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:5px;margin-bottom:8px}
