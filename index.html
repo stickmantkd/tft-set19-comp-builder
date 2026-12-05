@@ -125,6 +125,7 @@ h1 span{color:var(--brass)}
 .tc.uniq .cnt{background:#4b4458;color:var(--ink)}
 .tc.off{opacity:.62}
 .tc.jazz.on{border-color:var(--brass-deep);background:#221c12}
+.copybox{width:100%;background:var(--bg);border:1px solid var(--brass-deep);border-radius:9px;color:var(--ink);font:.78rem/1.5 var(--body);padding:10px 12px;margin:0 0 12px;resize:vertical}
 .items{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:6px;margin:0 0 12px}
 .ih{display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
 .ico.sm{width:32px;height:32px}
@@ -947,6 +948,44 @@ function assignEmblems(ev, avoid){
   return holders;
 }
 function fmt(x){ return (Math.round(x*100)/100).toString(); }
+/* plain-text version of a comp for pasting into chat/notes */
+function compText(letter, ev, sorted, holders, traitList, plan){
+  const L = [];
+  let head = `TFT Set 19 comp ${letter} · Level ${S.level}${S.crown?" (+1 slot)":""} · ${ev.nonUnique} active traits · ${ev.cost} total cost`;
+  if (ev.jazzTier){ const [hp,da]=JAZZ_VALUES[ev.jazzTier-1]; head += ` · Jazz ${[2,3,4][ev.jazzTier-1]}: +${fmt(ev.nonUnique*hp)}% HP, +${fmt(ev.nonUnique*da)}% Dmg Amp`; }
+  L.push(head, "");
+  L.push("Units: " + sorted.map(u=>`${u.name} (${u.cost})`).join(", "));
+  const emb = sorted.filter(u=>holders[u.id]).map(u=>`${holders[u.id].join(" + ")} emblem on ${u.name}`);
+  if (emb.length) L.push("Emblems: " + emb.join("; "));
+  const on = traitList.filter(x=>x.tier);
+  L.push("Traits: " + on.filter(x=>!TRAITS[x.t].unique).map(x=>`${x.n} ${x.t}`).join(", "));
+  const uniq = on.filter(x=>TRAITS[x.t].unique);
+  if (uniq.length) L.push("Unique: " + uniq.map(x=>x.t).join(", "));
+  if (plan.length){
+    L.push("", "Items:");
+    for (const p of plan) L.push(`- ${p.u.name} (${p.label.replace(" · ",", ").toLowerCase().replace(/\bad\b/,"AD").replace(/\bap\b/,"AP")}): ${p.items.map(i=>i.name+(i.gen?"*":"")).join(", ")}`);
+    if (plan.some(p=>p.items.some(i=>i.gen))) L.push("* general pick for the role, no match data yet");
+  }
+  return L.join("\n");
+}
+function copyText(txt, btn){
+  const done = ok=>{
+    btn.textContent = ok ? "Copied" : "Press Ctrl+C"; setTimeout(()=>btn.textContent="Copy", 2200);
+    if (ok) return;
+    // clipboard blocked: show the text selected so it can be copied by hand
+    const comp = btn.closest(".comp"); let box = comp.querySelector(".copybox");
+    if (!box){ box = document.createElement("textarea"); box.className="copybox"; box.readOnly=true; box.setAttribute("aria-label","Comp text to copy"); comp.querySelector(".comp-top").after(box); }
+    box.value = txt; box.rows = txt.split(String.fromCharCode(10)).length; box.focus(); box.select();
+  };
+  const legacy = ()=>{
+    const ta = document.createElement("textarea"); ta.value = txt; ta.setAttribute("readonly","");
+    ta.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch(e) {}
+    ta.remove(); done(ok);
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(()=>done(true), legacy);
+  else legacy();
+}
 function renderResults(res){
   const el=document.getElementById("results");
   document.getElementById("resMeta").textContent="";
@@ -1001,8 +1040,7 @@ function renderResults(res){
       ${ev.jazzTier?`<p class="note"><b>Jazz ${[2,3,4][ev.jazzTier-1]}</b> counts ${ev.nonUnique} active non-unique traits, Jazz included.</p>`:""}`;
     div.querySelector('[data-a="lock"]').onclick=()=>{ for(const u of ev.team) S.pin[u.id]="lock"; save(); renderPool(); document.getElementById("poolTitle").scrollIntoView({behavior:"smooth"}); };
     div.querySelector('[data-a="copy"]').onclick=(e)=>{
-      const txt = `${sorted.map(u=>u.name+(holders[u.id]?` [${holders[u.id].join(", ")} emblem]`:"")).join(", ")}\nTraits: ${traitList.filter(x=>x.tier).map(x=>`${x.n} ${x.t}`).join(", ")}${plan.map(p=>`\n${p.u.name}: ${p.items.map(i=>i.name).join(", ")}`).join("")}`;
-      navigator.clipboard.writeText(txt).then(()=>{e.target.textContent="Copied"; setTimeout(()=>e.target.textContent="Copy",1400);});
+      copyText(compText(String.fromCharCode(65+idx), ev, sorted, holders, traitList, plan), e.target);
     };
     wrap.appendChild(div);
   });
