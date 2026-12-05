@@ -36,13 +36,19 @@ function evaluate(ids){
     emb[t]=eff; if (eff<n) wasted[t]=n-eff;
     counts[t]=(counts[t]||0)+eff;
   }
+  fastScore(ids);                                   // works out which spares get crafted on this board
+  const crafted = CRAFTED.map(([base, ti])=>{
+    const trait = TNAMES[ti];
+    counts[trait] = (counts[trait]||0)+1; emb[trait] = (emb[trait]||0)+1;
+    return {base, trait, comp: Object.keys(EMBLEM_RECIPES[base]).find(c=>EMBLEM_RECIPES[base][c]===trait)};
+  });
   let active=0, nonUnique=0, tierSum=0, depth=0;
   for (const [t,n] of Object.entries(counts)){
     const tier = tierOf(t,n); if(!tier) continue;
     active++; if(!TRAITS[t].unique){ nonUnique++; tierSum+=tier; depth += TRAITS[t].bp[tier-1]; }
   }
   const jazzCount = counts["Jazz"]||0, jazzTier = tierOf("Jazz", jazzCount);
-  return {team, counts, emb, wasted, active, nonUnique, tierSum, depth, jazzCount, jazzTier,
+  return {team, counts, emb, crafted, wasted, active, nonUnique, tierSum, depth, jazzCount, jazzTier,
     cost: team.reduce((a,u)=>a+u.cost,0)};
 }
 function score(ev){ return scoreParts(ev.nonUnique, ev.active-ev.nonUnique, ev.tierSum, ev.depth, ev.cost, ev.jazzCount, ev.jazzTier, ev.counts["Collab"]||0); }
@@ -80,11 +86,39 @@ function prepEmblems(){
   EMB = new Int16Array(TNAMES.length); EMB_LIST=[];
   for (const [t,n] of Object.entries(S.emblems)){ if(!n || (t==="Jazz"&&S.jazz==="off")) continue; EMB[TIDX[t]]=n; EMB_LIST.push(TIDX[t]); }
 }
+/* Spare Spatulas/Pans are crafted inside the search: each one becomes the craftable emblem that
+   reaches the best new breakpoint on this board (activating a trait beats raising one).
+   Result for the last scored board is left in CRAFTED as [baseName, traitIndex] pairs. */
+const EUSED = new Int16Array(TNAMES.length);
+const CRAFT_T = {Spatula:Object.values(EMBLEM_RECIPES["Spatula"]).map(t=>TIDX[t]), "Frying Pan":Object.values(EMBLEM_RECIPES["Frying Pan"]).map(t=>TIDX[t])};
+let CRAFTED = [];
+function craftSpares(n){
+  CRAFTED = [];
+  let left = {Spatula:S.spat||0, "Frying Pan":S.pan||0};
+  while (left.Spatula + left["Frying Pan"] > 0){
+    let best = 0, bt = -1, bb = null;
+    for (const base of ["Spatula","Frying Pan"]){
+      if (!left[base]) continue;
+      for (const t of CRAFT_T[base]){
+        const c = CNT[t], unitsWith = c - EUSED[t];
+        if (unitsWith + EUSED[t] >= n) continue;                     // no unit left to hold it
+        const bp = TBP[t]; let o=0; while(o<bp.length && c>=bp[o]) o++;
+        if (o>=bp.length || c+1 < bp[o]) continue;                   // +1 does not reach the next tier
+        const g = (o===0 ? 1000 : 300) + bp[o];
+        if (g > best){ best=g; bt=t; bb=base; }
+      }
+    }
+    if (bt<0) break;
+    CNT[bt]++; EUSED[bt]++; left[bb]--; CRAFTED.push([bb, bt]);
+  }
+}
 function fastScore(ids){
   CNT.fill(0); let cost=0;
   for (const i of ids){ cost+=UNITS[i].cost; for (const t of UT[i]) CNT[t]++; }
   const n = ids.length;
-  for (const t of EMB_LIST){ CNT[t] += Math.min(EMB[t], n - CNT[t]); }
+  EUSED.fill(0);
+  for (const t of EMB_LIST){ const e = Math.min(EMB[t], n - CNT[t]); CNT[t] += e; EUSED[t] = e; }
+  craftSpares(n);
   let nonUnique=0, uniq=0, tierSum=0, depth=0;
   for (let t=0;t<CNT.length;t++){
     const c=CNT[t]; if(!c) continue; const bp=TBP[t]; let tier=0; while(tier<bp.length && c>=bp[tier]) tier++;
@@ -249,71 +283,23 @@ function assignEmblems(ev, avoid){
 }
 function fmt(x){ return (Math.round(x*100)/100).toString(); }
 
-/* ---------- EMBLEM CRAFTING ADVICE ----------
-   Greedy: with the spare Spatulas/Pans, pick the craft that raises this board's score most, then the next.
-   A pair of Spatula/Pan can instead become a +1 team slot item (best extra unit is added). */
-function scoreWithEmblems(ids, extra){
-  const keepE = EMB, keepL = EMB_LIST;
-  EMB = Int16Array.from(keepE); EMB_LIST = keepL.slice();
-  for (const [ti,n] of Object.entries(extra)){ if (!EMB[ti]) EMB_LIST.push(+ti); EMB[ti] += n; }
-  const sc = fastScore(ids);
-  EMB = keepE; EMB_LIST = keepL;
-  return sc;
-}
-function traitCount(ids, trait, extra){
-  const ti = TIDX[trait]; let base = ids.filter(i=>UT[i].includes(ti)).length;
-  const emb = (EMB[ti]||0) + (extra[ti]||0);
-  return base + Math.min(emb, ids.length - base);
-}
-function craftAdvice(ids){
-  let spat = S.spat, pan = S.pan; if (!spat && !pan) return null;
+/* ---------- LEFTOVER SPARES ----------
+   Spares the search could not use as an emblem: two of them can still become a +1 team slot item. */
+function leftoverAdvice(ev){
+  const used = {Spatula:0, "Frying Pan":0}; for (const c of ev.crafted) used[c.base]++;
+  const spat = (S.spat||0) - used.Spatula, pan = (S.pan||0) - used["Frying Pan"];
+  if (spat + pan < 2) return {spat, pan, slot:null};
+  const pair = spat>=2 ? ["Spatula","Spatula"] : (pan>=2 && !spat) ? ["Frying Pan","Frying Pan"] : ["Frying Pan","Spatula"];
+  const ids = ev.team.map(u=>u.id);
   prepEmblems();
-  const extra = {}; let team = ids.slice(); const steps = [];
-  let cur = scoreWithEmblems(team, extra);
-  const pool = UNITS.filter(u=>eligible(u) && u.slots===1 && S.pin[u.id]!=="ban").map(u=>u.id);
-  while (spat + pan > 0){
-    let best = null;
-    for (const base of ["Spatula","Frying Pan"]){
-      if ((base==="Spatula" ? spat : pan) < 1) continue;
-      for (const [comp, trait] of Object.entries(EMBLEM_RECIPES[base])){
-        const ti = TIDX[trait]; const ex = {...extra, [ti]:(extra[ti]||0)+1};
-        const sc = scoreWithEmblems(team, ex);
-        if (!best || sc > best.sc) best = {kind:"emblem", base, comp, trait, ti, sc, ex};
-      }
-    }
-    if (spat + pan >= 2){
-      const pair = spat>=2 ? ["Spatula","Spatula"] : pan>=2 && !spat ? ["Frying Pan","Frying Pan"] : ["Frying Pan","Spatula"];
-      for (const u of pool){
-        if (team.includes(u) || (CONFLICT[u]!==undefined && team.includes(CONFLICT[u]))) continue;
-        const sc = scoreWithEmblems(team.concat(u), extra);
-        if (!best || sc > best.sc) best = {kind:"slot", pair, item:SLOT_ITEM[pair.join("+")], add:u, sc};
-      }
-    }
-    if (!best || best.sc <= cur + 1e-9) break;
-    if (best.kind==="emblem"){
-      const before = traitCount(team, best.trait, extra), after = traitCount(team, best.trait, best.ex);
-      steps.push({...best, before, after, bp:TRAITS[best.trait].bp,
-        tierUp: tierOf(best.trait, after) > tierOf(best.trait, before)});
-      Object.assign(extra, best.ex);
-      if (best.base==="Spatula") spat--; else pan--;
-    } else {
-      steps.push(best); team = team.concat(best.add);
-      for (const b of best.pair){ if (b==="Spatula") spat--; else pan--; }
-    }
-    cur = best.sc;
+  const keep = {spat:S.spat, pan:S.pan};
+  S.spat = used.Spatula; S.pan = used["Frying Pan"];        // crafted emblems stay, the pair becomes the slot item
+  const base = fastScore(ids); let best = null;
+  for (const u of UNITS){
+    if (!eligible(u) || u.slots!==1 || S.pin[u.id]==="ban" || ids.includes(u.id) || (CONFLICT[u.id]!==undefined && ids.includes(CONFLICT[u.id]))) continue;
+    const sc = fastScore(ids.concat(u.id));
+    if (sc > base && (!best || sc > best.sc)) best = {sc, add:u.id};
   }
-  // nothing reached a breakpoint: name the craft that gets closest (fewest units short of its next tier)
-  let closest = null;
-  if (!steps.length){
-    for (const base of ["Spatula","Frying Pan"]){
-      if ((base==="Spatula" ? S.spat : S.pan) < 1) continue;
-      for (const [comp, trait] of Object.entries(EMBLEM_RECIPES[base])){
-        const ti = TIDX[trait], after = traitCount(team, trait, {[ti]:1});
-        const next = TRAITS[trait].bp.find(b=>b>after); if (next===undefined) continue;
-        const short = next - after;
-        if (!closest || short < closest.short) closest = {base, comp, trait, after, next, short};
-      }
-    }
-  }
-  return {steps, left:{spat, pan}, closest};
+  S.spat = keep.spat; S.pan = keep.pan;
+  return {spat, pan, slot: best ? {pair, item:SLOT_ITEM[pair.join("+")], add:best.add} : null};
 }

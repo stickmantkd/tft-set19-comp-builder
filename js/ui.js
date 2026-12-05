@@ -73,26 +73,23 @@ function renderSpares(){
     const row = document.createElement("div"); row.className = "spare"+(n?" on":"");
     row.innerHTML = `${compIcon(name)}<span class="name">${name}</span><span class="ctl"><button type="button" aria-label="Remove a ${name}" ${n?"":"disabled"}>−</button><span class="n">${n}</span><button type="button" aria-label="Add a ${name}" ${n>=4?"disabled":""}>+</button></span>`;
     const [minus,,plus] = row.querySelector(".ctl").children;
-    minus.onclick = ()=>{ S[key]=Math.max(0,n-1); save(); renderSpares(); if (lastRes && !lastRes.error) renderResults(lastRes); };
-    plus.onclick = ()=>{ S[key]=Math.min(4,n+1); save(); renderSpares(); if (lastRes && !lastRes.error) renderResults(lastRes); };
+    minus.onclick = ()=>{ S[key]=Math.max(0,n-1); save(); renderSpares(); if (lastRes) document.getElementById("go").click(); };
+    plus.onclick = ()=>{ S[key]=Math.min(4,n+1); save(); renderSpares(); if (lastRes) document.getElementById("go").click(); };
     el.appendChild(row);
   }
 }
-/* craft advice line for one comp */
-function craftHTML(ids){
-  const adv = craftAdvice(ids); if (!adv) return "";
-  if (!adv.steps.length){
-    const c = adv.closest;
-    const near = c ? ` Closest: ${compIcon(c.base)}<i>+</i>${compIcon(c.comp)} ${c.trait} Emblem puts ${c.trait} at ${c.after}, ${c.short} short of ${c.next}.` : "";
-    return `<div class="craft"><span class="craft-lbl">Craft</span><span class="craft-none">No craftable emblem reaches a new tier on this board, so hold it.${near}</span></div>`;
-  }
-  const parts = adv.steps.map(st=>{
-    if (st.kind==="slot") return `<span class="craft-step" title="${st.item}: +1 team size">${compIcon(st.pair[0])}<i>+</i>${compIcon(st.pair[1])}<b>${st.item}</b><em>+1 slot: add ${UNITS[st.add].name}</em></span>`;
-    const gain = st.tierUp ? `${st.trait} ${st.before} to ${st.after}, new tier` : `${st.trait} ${st.before} to ${st.after}`;
-    return `<span class="craft-step${st.tierUp?" up":""}" title="${st.base} + ${st.comp}">${compIcon(st.base)}<i>+</i>${compIcon(st.comp)}<b>${st.trait} Emblem</b><em>${gain}</em></span>`;
-  }).join("");
-  const left = adv.left.spat + adv.left.pan;
-  return `<div class="craft"><span class="craft-lbl">Craft</span>${parts}${left?`<span class="craft-none">${left} left over: nothing else helps this board.</span>`:""}</div>`;
+/* crafted emblems for one comp: which spare + component, which emblem, who holds it */
+function craftHTML(ev, holders){
+  if (!(S.spat||0) && !(S.pan||0)) return "";
+  const holderOf = trait => { const u = ev.team.find(x=>(holders[x.id]||[]).includes(trait)); return u ? u.name : null; };
+  const parts = ev.crafted.map(c=>{
+    const who = holderOf(c.trait);
+    return `<span class="craft-step up" title="${c.base} + ${c.comp}">${compIcon(c.base)}<i>+</i>${compIcon(c.comp)}<b>${c.trait} Emblem</b>${who?`<em>on ${who}</em>`:""}</span>`;
+  });
+  const lo = leftoverAdvice(ev);
+  if (lo.slot) parts.push(`<span class="craft-step" title="${lo.slot.item}: +1 team size">${compIcon(lo.slot.pair[0])}<i>+</i>${compIcon(lo.slot.pair[1])}<b>${lo.slot.item}</b><em>+1 slot: add ${UNITS[lo.slot.add].name}</em></span>`);
+  else if (lo.spat + lo.pan > 0) parts.push(`<span class="craft-none">${[lo.spat?`${lo.spat} Spatula`:"", lo.pan?`${lo.pan} Frying Pan`:""].filter(Boolean).join(" + ")} left: no craftable emblem reaches a new tier here, so hold it.</span>`);
+  return `<div class="craft"><span class="craft-lbl">Craft</span>${parts.join("")}</div>`;
 }
 const UNLOCK_HINTS = {
   all:"Every unlockable can appear, as long as you meet its level requirement.",
@@ -314,7 +311,7 @@ function renderResults(res){
       </div>
       <div class="units">${unitsHTML}</div>
       ${itemsHTML}
-      ${craftHTML(c.ids)}
+      ${craftHTML(ev, holders)}
       <div class="traits">${traitsHTML}</div>
       ${play.notes.length?`<p class="note warn">${play.notes.join(" · ")}</p>`:""}
       ${wastedTxt?`<p class="note">No unit can hold: ${wastedTxt} emblem. Swap in a unit without that trait.</p>`:""}
