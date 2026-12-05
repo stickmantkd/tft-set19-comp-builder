@@ -276,7 +276,7 @@ function renderResults(res){
       <div class="ih" style="--cc:var(--c${p.u.cost===7?5:p.u.cost})">
         ${iconHTML(p.u,"ico sm")}
         <div class="who"><b>${p.u.name}</b><span>${p.label}</span></div>
-        <div class="its">${p.items.map(it=>`<span class="it${it.gen?" gen":""}" role="img" aria-label="${it.name}" title="${it.name}${it.gen?" (general pick for this role, no match data yet)":""}">${itemIcon(it.name)}</span>`).join("")}</div>
+        <div class="its">${p.items.map(it=>`<span class="it${it.gen?" gen":""}" role="img" tabindex="0" aria-label="${it.name}" data-tip="${it.name}${it.gen?" (general pick, no match data)":""}">${itemIcon(it.name)}</span>`).join("")}</div>
       </div>`).join("")}</div>` : "";
     const div=document.createElement("article"); div.className="comp"; div.style.animationDelay=(idx*50)+"ms";
     let jazzHTML="";
