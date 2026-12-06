@@ -131,7 +131,11 @@ ${how}`;
 
 function renderReq(){
   const el = document.getElementById("reqTraits"); el.innerHTML = "";
-  const names = Object.keys(ORIGINS).concat(Object.keys(CLASSES));
+  const groups = [["Origins", Object.keys(ORIGINS)], ["Classes", Object.keys(CLASSES)]];
+  for (const [title, names] of groups){
+  const row = document.createElement("div"); row.className = "rq-row";
+  row.innerHTML = `<span class="rq-head">${title}</span>`;
+  el.appendChild(row);
   for (const t of names){
     const on = !!S.req[t], dis = t==="Jazz" && S.jazz==="off";
     const lab = document.createElement("label"); lab.className = "rq"+(on?" on":"")+(dis?" dis":"");
@@ -139,7 +143,8 @@ function renderReq(){
 Needs at least ${TRAITS[t].bp[0]}`;
     lab.innerHTML = `<input class="sr" type="checkbox" aria-label="Require ${t}" ${on?"checked":""} ${dis?"disabled":""}><img class="tico" src="art/traits/${artSlug(t)}.svg" alt="" width="22" height="22">`;
     lab.querySelector("input").onchange = e=>{ if (e.target.checked) S.req[t]=true; else delete S.req[t]; save(); renderReq(); };
-    el.appendChild(lab);
+    row.appendChild(lab);
+  }
   }
   const n = Object.keys(S.req).length;
   document.getElementById("reqCount").textContent = n ? `${n} required` : "";
