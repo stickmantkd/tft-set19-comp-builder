@@ -309,3 +309,9 @@ const EMBLEM_RECIPES = {
                  "Negatron Cloak":"Slayer","Tear of the Goddess":"Prodigy","Sparring Gloves":"Renegade","Recurve Bow":"Swiftstriker"}
 };
 const SLOT_ITEM = {"Spatula+Spatula":"Tactician's Crown","Frying Pan+Spatula":"Tactician's Cape","Frying Pan+Frying Pan":"Tactician's Shield"};
+
+/* Traits that have an emblem in Set 19 (22). Collab, EDM, Encore, Gu Feng, R&B and Trickshot have none.
+   Icons in art/emblems (Riot Data Dragon; Hyperpop from tft.ninja). Prodigy has no public icon yet: trait icon is used. */
+const EMBLEM_TRAITS = ["Beach Pop","Classical","Heartsteel","Hyperpop","Illbeats","Ionic Spark","Jazz","K/DA","Pentakill","Rock","True Damage",
+  "Arcanist","Bodyguard","Choreographer","Frontman","Hitmaker","Juggernaut","Manager","Prodigy","Renegade","Slayer","Swiftstriker"];
+const EMBLEM_ICON_EXT = {"Hyperpop":"webp","Prodigy":null};

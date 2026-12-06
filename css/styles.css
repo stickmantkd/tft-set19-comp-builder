@@ -60,6 +60,9 @@ h1 span{color:var(--brass)}
 .eb-add:hover:not(:disabled) .tico{opacity:.9}
 .eb.on .eb-add{border-color:var(--brass);background:#2b2211}
 .eb.on .tico{opacity:1}
+.eico{width:30px;height:30px;border-radius:5px;opacity:.5;filter:saturate(.4);transition:opacity .12s,filter .12s}
+.eb-add:hover:not(:disabled) .eico{opacity:.9;filter:none}
+.eb.on .eico{opacity:1;filter:none}
 .eb.on .eb-add:disabled{cursor:default}
 .eb.dis{opacity:.35}
 .eb-n{position:absolute;right:-4px;bottom:-4px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:var(--brass);color:var(--brass-ink);font:800 .64rem/16px var(--body);text-align:center;pointer-events:none}

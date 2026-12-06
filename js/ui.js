@@ -154,7 +154,7 @@ document.getElementById("clearReq").onclick = ()=>{ S.req = {}; save(); renderRe
 function renderEmblems(){
   const el = document.getElementById("emblems"); el.innerHTML="";
   const setN = (t, n)=>{ if (n>0) S.emblems[t]=n; else delete S.emblems[t]; save(); renderEmblems(); };
-  for (const [title, names] of [["Origins", Object.keys(ORIGINS)], ["Classes", Object.keys(CLASSES)]]){
+  for (const [title, names] of [["Origins", EMBLEM_TRAITS.filter(t=>ORIGINS[t])], ["Classes", EMBLEM_TRAITS.filter(t=>CLASSES[t])]]){
     const row = document.createElement("div"); row.className = "rq-row";
     row.innerHTML = `<span class="rq-head">${title}</span>`;
     for (const t of names){
@@ -163,7 +163,7 @@ function renderEmblems(){
       tile.className = "eb"+(n&&!dis?" on":"")+(dis?" dis":"");
       tile.dataset.tip = dis ? `${t} Emblem (Jazz is excluded above)` : `${t} Emblem${n?` · ${n} owned`:""}
 Click to add${n?", right-click to remove":""}`;
-      tile.innerHTML = `<button class="eb-add" type="button" aria-label="Add ${t} emblem, ${n} owned" ${dis||n>=3?"disabled":""}><img class="tico" src="art/traits/${artSlug(t)}.svg" alt="" width="22" height="22"></button>`
+      tile.innerHTML = `<button class="eb-add" type="button" aria-label="Add ${t} emblem, ${n} owned" ${dis||n>=3?"disabled":""}>${emblemIcon(t)}</button>`
         + (n ? `<span class="eb-n" aria-hidden="true">${n}</span><button class="eb-rem" type="button" aria-label="Remove ${t} emblem">−</button>` : "");
       const add = tile.querySelector(".eb-add");
       add.onclick = ()=> setN(t, Math.min(3, n+1));

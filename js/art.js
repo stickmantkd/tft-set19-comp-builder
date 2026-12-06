@@ -12,3 +12,8 @@ function itemIcon(name){
   const fb = monogram(name.replace(/[^A-Z]/g,"").slice(0,2), "iico");
   return `<img class="iico" src="${ITEM_DIR}${itemId(name)}.png" alt="" loading="lazy" decoding="async" onerror="this.outerHTML=this.dataset.fb" data-fb='${fb}'>`;
 }
+function emblemIcon(trait){
+  const ext = trait in EMBLEM_ICON_EXT ? EMBLEM_ICON_EXT[trait] : "png";
+  return ext ? `<img class="eico" src="art/emblems/${artSlug(trait)}.${ext}" alt="" width="30" height="30">`
+             : `<img class="tico" src="art/traits/${artSlug(trait)}.svg" alt="" width="22" height="22">`;
+}

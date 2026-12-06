@@ -4,7 +4,7 @@ const DEFAULTS = {level:9, crown:false, jazz:"2", goal:"wide", maxcost:7, unlock
 let stored = {};
 try { stored = JSON.parse(localStorage.getItem("tft19-builder")||"{}"); } catch(e) {}
 let S = Object.assign({}, DEFAULTS, stored);
-S.req = Object.assign({}, S.req); S.emblems = Object.assign({}, S.emblems); S.pin = Object.assign({}, S.pin); S.unlocked = Object.assign({}, S.unlocked);
+S.req = Object.assign({}, S.req); S.emblems = Object.fromEntries(Object.entries(S.emblems||{}).filter(([t])=>EMBLEM_TRAITS.includes(t))); S.pin = Object.assign({}, S.pin); S.unlocked = Object.assign({}, S.unlocked);
 if (stored.unlockables===false && !stored.unlockMode) S.unlockMode = "none";
 const save = ()=>{ try { localStorage.setItem("tft19-builder", JSON.stringify(S)); } catch(e) {} };
 const teamSize = ()=> S.level + (S.crown?1:0);
