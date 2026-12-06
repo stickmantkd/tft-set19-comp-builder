@@ -150,23 +150,29 @@ Needs at least ${TRAITS[t].bp[0]}`;
   document.getElementById("reqCount").textContent = n ? `${n} required` : "";
 }
 document.getElementById("clearReq").onclick = ()=>{ S.req = {}; save(); renderReq(); };
+/* emblems: icon tiles. Click = add one (max 3), right-click or the small minus = remove one. */
 function renderEmblems(){
   const el = document.getElementById("emblems"); el.innerHTML="";
-  const block = (title, names)=>{
-    const h=document.createElement("div"); h.className="emb-head"; h.textContent=title; el.appendChild(h);
+  const setN = (t, n)=>{ if (n>0) S.emblems[t]=n; else delete S.emblems[t]; save(); renderEmblems(); };
+  for (const [title, names] of [["Origins", Object.keys(ORIGINS)], ["Classes", Object.keys(CLASSES)]]){
+    const row = document.createElement("div"); row.className = "rq-row";
+    row.innerHTML = `<span class="rq-head">${title}</span>`;
     for (const t of names){
-      const n = S.emblems[t]||0;
-      const dis = t==="Jazz" && S.jazz==="off";
-      const row=document.createElement("div"); row.className="emb"+(n&&!dis?" on":"")+(dis?" dis":"");
-      row.innerHTML=`<span class="name" title="${t}">${t}</span><span class="ctl"><button type="button" aria-label="Remove ${t} emblem" ${!n||dis?"disabled":""}>−</button><span class="n">${n||""}</span><button type="button" aria-label="Add ${t} emblem" ${n>=3||dis?"disabled":""}>+</button></span>`;
-      const [minus,,plus] = row.querySelector(".ctl").children;
-      minus.onclick=()=>{S.emblems[t]=Math.max(0,n-1); if(!S.emblems[t]) delete S.emblems[t]; save(); renderEmblems();};
-      plus.onclick=()=>{S.emblems[t]=Math.min(3,n+1); save(); renderEmblems();};
-      el.appendChild(row);
+      const n = S.emblems[t]||0, dis = t==="Jazz" && S.jazz==="off";
+      const tile = document.createElement("span");
+      tile.className = "eb"+(n&&!dis?" on":"")+(dis?" dis":"");
+      tile.dataset.tip = dis ? `${t} Emblem (Jazz is excluded above)` : `${t} Emblem${n?` · ${n} owned`:""}
+Click to add${n?", right-click to remove":""}`;
+      tile.innerHTML = `<button class="eb-add" type="button" aria-label="Add ${t} emblem, ${n} owned" ${dis||n>=3?"disabled":""}><img class="tico" src="art/traits/${artSlug(t)}.svg" alt="" width="22" height="22"></button>`
+        + (n ? `<span class="eb-n" aria-hidden="true">${n}</span><button class="eb-rem" type="button" aria-label="Remove ${t} emblem">−</button>` : "");
+      const add = tile.querySelector(".eb-add");
+      add.onclick = ()=> setN(t, Math.min(3, n+1));
+      tile.oncontextmenu = e=>{ e.preventDefault(); if (n && !dis) setN(t, n-1); };
+      const rem = tile.querySelector(".eb-rem"); if (rem) rem.onclick = ()=> setN(t, n-1);
+      row.appendChild(tile);
     }
-  };
-  block("Origins", Object.keys(ORIGINS));
-  block("Classes", Object.keys(CLASSES));
+    el.appendChild(row);
+  }
 }
 document.getElementById("clearEmb").onclick=()=>{S.emblems={};save();renderEmblems();};
 
