@@ -135,8 +135,9 @@ function renderReq(){
   for (const t of names){
     const on = !!S.req[t], dis = t==="Jazz" && S.jazz==="off";
     const lab = document.createElement("label"); lab.className = "rq"+(on?" on":"")+(dis?" dis":"");
-    lab.innerHTML = `<input type="checkbox" ${on?"checked":""} ${dis?"disabled":""}><span>${t}</span><small>${TRAITS[t].bp[0]}</small>`;
-    lab.title = dis ? "Jazz is excluded above" : `Needs at least ${TRAITS[t].bp[0]} ${t}`;
+    lab.dataset.tip = dis ? `${t} (Jazz is excluded above)` : `${t}${on?" · required":""}
+Needs at least ${TRAITS[t].bp[0]}`;
+    lab.innerHTML = `<input class="sr" type="checkbox" aria-label="Require ${t}" ${on?"checked":""} ${dis?"disabled":""}><img class="tico" src="art/traits/${artSlug(t)}.svg" alt="" width="22" height="22">`;
     lab.querySelector("input").onchange = e=>{ if (e.target.checked) S.req[t]=true; else delete S.req[t]; save(); renderReq(); };
     el.appendChild(lab);
   }
