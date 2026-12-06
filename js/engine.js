@@ -1,10 +1,10 @@
 /* Comp engine: settings state, eligibility, scoring, search, item plan. No rendering. */
 /* ---------- STATE ---------- */
-const DEFAULTS = {level:9, crown:false, jazz:"2", goal:"wide", maxcost:7, unlockMode:"all", unlocked:{}, smeech:"auto", play:"auto", focus:"balanced", poolOpen:false, spat:0, pan:0, collab:0, collabNeed:0, emblems:{}, pin:{}};
+const DEFAULTS = {level:9, crown:false, jazz:"2", goal:"wide", maxcost:7, unlockMode:"all", unlocked:{}, smeech:"auto", play:"auto", focus:"balanced", poolOpen:false, spat:0, pan:0, req:{}, collab:0, collabNeed:0, emblems:{}, pin:{}};
 let stored = {};
 try { stored = JSON.parse(localStorage.getItem("tft19-builder")||"{}"); } catch(e) {}
 let S = Object.assign({}, DEFAULTS, stored);
-S.emblems = Object.assign({}, S.emblems); S.pin = Object.assign({}, S.pin); S.unlocked = Object.assign({}, S.unlocked);
+S.req = Object.assign({}, S.req); S.emblems = Object.assign({}, S.emblems); S.pin = Object.assign({}, S.pin); S.unlocked = Object.assign({}, S.unlocked);
 if (stored.unlockables===false && !stored.unlockMode) S.unlockMode = "none";
 const save = ()=>{ try { localStorage.setItem("tft19-builder", JSON.stringify(S)); } catch(e) {} };
 const teamSize = ()=> S.level + (S.crown?1:0);
@@ -82,7 +82,10 @@ function applyCollab(){
 }
 const CNT = new Int16Array(TNAMES.length);
 let EMB = new Int16Array(TNAMES.length), EMB_LIST = [];
+/* required traits: each one short of its first breakpoint costs a big penalty, like the Jazz/Collab targets */
+let REQ_LIST = [];
 function prepEmblems(){
+  REQ_LIST = Object.keys(S.req).filter(t=>S.req[t] && TIDX[t]!==undefined && !(t==="Jazz" && S.jazz==="off")).map(t=>TIDX[t]);
   EMB = new Int16Array(TNAMES.length); EMB_LIST=[];
   for (const [t,n] of Object.entries(S.emblems)){ if(!n || (t==="Jazz"&&S.jazz==="off")) continue; EMB[TIDX[t]]=n; EMB_LIST.push(TIDX[t]); }
 }
@@ -125,7 +128,8 @@ function fastScore(ids){
     if(!tier) continue; if(TUNI[t]) uniq++; else { nonUnique++; tierSum+=tier; depth+=bp[tier-1]; }
   }
   const jc=CNT[JAZZ_I]; let jt=0; while(jt<3 && jc>=TBP[JAZZ_I][jt]) jt++;
-  return scoreParts(nonUnique, uniq, tierSum, depth, cost, jc, jt, CNT[TIDX["Collab"]]) + FOCUS_W[S.focus]*playEval(ids, CNT).score;
+  let miss = 0; for (const t of REQ_LIST){ const short = TBP[t][0] - CNT[t]; if (short > 0) miss += short; }
+  return scoreParts(nonUnique, uniq, tierSum, depth, cost, jc, jt, CNT[TIDX["Collab"]]) + FOCUS_W[S.focus]*playEval(ids, CNT).score - 5000*miss;
 }
 
 /* ---------- PLAYABILITY ----------

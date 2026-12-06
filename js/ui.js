@@ -52,7 +52,7 @@ function renderControls(){
   seg("unlockMode", [["all","All"],["mine","Mine only"],["none","None"]], "unlockMode", refresh);
 }
 function refresh(){
-  renderSpares();
+  renderSpares(); renderReq();
   document.getElementById("jazzHint").textContent = JAZZ_HINTS[S.jazz];
   document.getElementById("goalHint").textContent = GOAL_HINTS[S.goal];
   document.getElementById("playHint").textContent = PLAY_HINTS[S.play];
@@ -129,6 +129,21 @@ ${how}`;
   }
 }
 
+function renderReq(){
+  const el = document.getElementById("reqTraits"); el.innerHTML = "";
+  const names = Object.keys(ORIGINS).concat(Object.keys(CLASSES));
+  for (const t of names){
+    const on = !!S.req[t], dis = t==="Jazz" && S.jazz==="off";
+    const lab = document.createElement("label"); lab.className = "rq"+(on?" on":"")+(dis?" dis":"");
+    lab.innerHTML = `<input type="checkbox" ${on?"checked":""} ${dis?"disabled":""}><span>${t}</span><small>${TRAITS[t].bp[0]}</small>`;
+    lab.title = dis ? "Jazz is excluded above" : `Needs at least ${TRAITS[t].bp[0]} ${t}`;
+    lab.querySelector("input").onchange = e=>{ if (e.target.checked) S.req[t]=true; else delete S.req[t]; save(); renderReq(); };
+    el.appendChild(lab);
+  }
+  const n = Object.keys(S.req).length;
+  document.getElementById("reqCount").textContent = n ? `${n} required` : "";
+}
+document.getElementById("clearReq").onclick = ()=>{ S.req = {}; save(); renderReq(); };
 function renderEmblems(){
   const el = document.getElementById("emblems"); el.innerHTML="";
   const block = (title, names)=>{
@@ -306,7 +321,7 @@ function renderResults(res){
     const traitsHTML = traitList.map(({t,n,tier})=>{
       const bp=TRAITS[t].bp;
       const bpStr = TRAITS[t].unique ? "unique" : bp.map(b=>n>=b?`<b>${b}</b>`:b).join("/");
-      const cls = tier ? "on "+tierClass(t,tier) : "off";
+      const cls = (tier ? "on "+tierClass(t,tier) : "off") + (S.req[t] ? " req" : "");
       return `<span class="tc ${cls}${t==="Jazz"?" jazz":""}"><span class="cnt">${n}</span>${t} <span class="bp">${bpStr}</span></span>`;
     }).join("");
     const wastedTxt = Object.entries(ev.wasted).map(([t,n])=>`${n} ${t}`).join(", ");
@@ -322,6 +337,7 @@ function renderResults(res){
       ${itemsHTML}
       ${craftHTML(ev, holders)}
       <div class="traits">${traitsHTML}</div>
+      ${Object.keys(S.req).filter(t=>!tierOf(t, ev.counts[t]||0)).length?`<p class="note warn">Could not activate: ${Object.keys(S.req).filter(t=>!tierOf(t, ev.counts[t]||0)).join(", ")}</p>`:""}
       ${play.notes.length?`<p class="note warn">${play.notes.join(" · ")}</p>`:""}
       ${wastedTxt?`<p class="note">No unit can hold: ${wastedTxt} emblem. Swap in a unit without that trait.</p>`:""}
       ${ev.jazzTier?`<p class="note"><b>Jazz ${[2,3,4][ev.jazzTier-1]}</b> counts ${ev.nonUnique} active non-unique traits, Jazz included.</p>`:""}`;
