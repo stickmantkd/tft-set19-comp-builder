@@ -1,5 +1,6 @@
 /* Set 19 game data: units, traits, unlocks, Collab groups, item builds. Pure data, no DOM. */
-/* ---------- DATA (Set 19, patch 19.1) ---------- */
+/* ---------- DATA (Set 19, patch 19.1 with the Dec 2 / Dec 8 updates) ----------
+   Nasus, Renata Glasc, Galio and Syndra are in the shop from the start (TFT wiki, tft-boost; confirmed in game). */
 const RAW = `
 Elise|1|Ionic Spark,Frontman|
 Gnar|1|Pentakill,Trickshot|
@@ -27,9 +28,9 @@ Karthus|2|Pentakill,Arcanist|
 Lucian|2|Jazz,Hitmaker,Encore|
 Lulu|2|Hyperpop,Choreographer|U
 Lux|2|Ionic Spark,Prodigy|
-Nasus|2|Classical,Bodyguard|U
+Nasus|2|Classical,Bodyguard|
 Qiyana|2|True Damage,Renegade|
-Renata Glasc|2|Classical,Choreographer|U
+Renata Glasc|2|Classical,Choreographer|
 Renekton|2|Beach Pop,Frontman|
 Samira|2|Classical,Renegade,Trickshot|U
 Seraphine|2|Indie|U
@@ -41,13 +42,13 @@ Briar|3|Ionic Spark,Slayer|
 Draven|3|Illbeats,Trickshot|
 Ekko|3|True Damage,Juggernaut,Prodigy|
 Evelynn|3|K/DA,Renegade|U
-Galio|3|Jazz,Frontman|U7
+Galio|3|Jazz,Frontman|
 K'Sante|3|Heartsteel,Bodyguard|
 Kai'Sa|3|K/DA,Trickshot|
 Malzahar|3|Composer,Prodigy|
 Senna|3|True Damage,Hitmaker|
 Swain|3|Rock,Arcanist,Frontman|
-Syndra|3|Beach Pop,Choreographer|U
+Syndra|3|Beach Pop,Choreographer|
 Tibbers|3|Ionic Spark,Bodyguard|U
 Viego|3|Pentakill,Choreographer,Slayer|
 Ahri|4|K/DA,Choreographer|
