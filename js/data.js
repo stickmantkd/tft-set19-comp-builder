@@ -175,103 +175,104 @@ Elise,Karthus,Qiyana,K'Sante,Ahri
 `.trim().split("\n").map(l=>l.split(","));
 
 /* ---------- ITEMS ----------
-   Builds: tactics.tools top items, patch 19.1 Plat+ (Smeech: tft.ninja). Empty/short builds are
-   topped up with general picks for the role and shown as such. Roles are our own read of each kit. */
+   Builds: most-played completed-item trio per unit on tactics.tools (ranked, games Dec 8-10 2026, after the Dec 8 update).
+   Units with under 30 full-build games (or no trio data) use their top individual items from the tactics.tools grid (Diamond+, 19.1d).
+   Empty/short builds are topped up with general picks for the role and shown as such. Roles are our own read of each kit and its items. */
 const BUILDS_RAW = `
-Elise|tank|
-Gnar|AD|Guinsoo's Rageblade
-Katarina|AD|
-Kayn|AD|Infinity Edge,Sterak's Gage
-Kennen|tank|
-Kobuko|tank|Warmog's Armor,Sterak's Gage
-Lillia|tank|Bloodthirster,Warmog's Armor,Titan's Resolve
-Neeko|AP|Giant Slayer,Striker's Flail,Hextech Gunblade
-Olaf|AD|Kraken's Fury,Infinity Edge,Guinsoo's Rageblade
-Sett|tank|Infinity Edge,Sterak's Gage
-Taric|tank|
-Varus|AD|
-Yunara|AD|
-Ziggs|AP|Rabadon's Deathcap,Striker's Flail,Red Buff
-Zoe|AP|
-Annie|AP|Spear of Shojin,Warmog's Armor,Thief's Gloves
-Ashe|AD|Red Buff,Infinity Edge,Kraken's Fury
-Camille|AD|
-Ezreal|AD|Striker's Flail,Infinity Edge,Spear of Shojin
-Gragas|tank|Titan's Resolve,Warmog's Armor
-Illaoi|tank|Warmog's Armor
+Elise|tank|Bloodthirster,Striker's Flail,Warmog's Armor
+Gnar|AD|Red Buff,Kraken's Fury,Hextech Gunblade
+Katarina|AP|Edge of Night
+Kayn|AD|Edge of Night,Titan's Resolve,Infinity Edge
+Kennen|AP|Jeweled Gauntlet,Hand of Justice,Striker's Flail
+Kobuko|tank|Spirit Visage,Gargoyle Stoneplate,Gargoyle Stoneplate
+Lillia|tank|Bloodthirster,Titan's Resolve,Archangel's Staff
+Neeko|AP|Spear of Shojin,Jeweled Gauntlet,Striker's Flail
+Olaf|AD|Infinity Edge,Guinsoo's Rageblade,Kraken's Fury
+Sett|AD|Infinity Edge,Hand of Justice,Striker's Flail
+Taric|tank|Warmog's Armor,Thief's Gloves
+Varus|AD|Last Whisper,Infinity Edge,Spear of Shojin
+Yunara|AD|Kraken's Fury,Guinsoo's Rageblade,Last Whisper
+Ziggs|AP|Guinsoo's Rageblade,Jeweled Gauntlet,Striker's Flail
+Zoe|AP|Rabadon's Deathcap,Void Staff,Spear of Shojin
+Annie|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
+Ashe|AD|Deathblade,Infinity Edge,Last Whisper
+Camille|AD|Infinity Edge,Edge of Night,Sterak's Gage
+Ezreal|AD|Infinity Edge,Blue Buff,Striker's Flail
+Gragas|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
+Illaoi|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
 Jax|AD|Spear of Shojin,Bloodthirster,Titan's Resolve
-Karthus|AP|Giant Slayer,Striker's Flail,Rabadon's Deathcap
-Lucian|AD|Spear of Shojin,Last Whisper,Red Buff
-Lulu|util|Spear of Shojin
-Lux|AP|Spear of Shojin
-Nasus|tank|Warmog's Armor,Thief's Gloves
-Qiyana|AD|Edge of Night
-Renata Glasc|util|Hextech Gunblade,Spear of Shojin,Red Buff
-Renekton|tank|Infinity Edge,Sterak's Gage,Bloodthirster
+Karthus|AP|Spear of Shojin,Jeweled Gauntlet,Striker's Flail
+Lucian|AD|Giant Slayer,Striker's Flail,Infinity Edge
+Lulu|util|Spear of Shojin,Archangel's Staff,Blue Buff
+Lux|AP|Red Buff,Spear of Shojin,Hextech Gunblade
+Nasus|tank|Crownguard,Spirit Visage,Warmog's Armor
+Qiyana|AD|Deathblade,Edge of Night,Hand of Justice
+Renata Glasc|util|Hextech Gunblade,Archangel's Staff,Blue Buff
+Renekton|tank|Sterak's Gage,Infinity Edge,Hand of Justice
 Samira|AD|Spear of Shojin,Infinity Edge,Last Whisper
-Seraphine|AP|Red Buff,Rabadon's Deathcap,Striker's Flail
-Tristana|AD|Infinity Edge,Guinsoo's Rageblade
-Amumu|tank|Titan's Resolve,Warmog's Armor
-Bard|util|Striker's Flail,Last Whisper,Red Buff
-Braum|tank|Warmog's Armor,Thief's Gloves
-Briar|AD|Titan's Resolve,Kraken's Fury,Sterak's Gage
-Draven|AD|Giant Slayer,Infinity Edge,Spear of Shojin
-Ekko|tank|Warmog's Armor,Thief's Gloves
-Evelynn|AP|Striker's Flail,Spear of Shojin,Hextech Gunblade
-Galio|tank|Warmog's Armor,Thief's Gloves
-K'Sante|tank|Warmog's Armor,Thief's Gloves
-Kai'Sa|AD|Hextech Gunblade,Red Buff,Kraken's Fury
-Malzahar|AP|Striker's Flail,Giant Slayer,Hextech Gunblade
-Senna|AD|Infinity Edge,Last Whisper,Striker's Flail
-Swain|tank|Warmog's Armor,Thief's Gloves
-Syndra|AP|Spear of Shojin,Red Buff
-Tibbers|tank|Warmog's Armor
-Viego|AD|Infinity Edge,Striker's Flail,Edge of Night
-Ahri|AP|Spear of Shojin,Striker's Flail,Rabadon's Deathcap
-Alistar|tank|Warmog's Armor
-Alune|AP|Giant Slayer,Red Buff,Hextech Gunblade
-Aurora|AP|Red Buff,Spear of Shojin,Striker's Flail
-Garen|tank|Sterak's Gage,Warmog's Armor,Thief's Gloves
-Graves|AD|Giant Slayer,Infinity Edge,Last Whisper
-Jhin|AD|Hextech Gunblade,Infinity Edge,Striker's Flail
-Jinx|AD|Guinsoo's Rageblade,Last Whisper,Infinity Edge
-Kayle|AP|Rabadon's Deathcap,Red Buff,Guinsoo's Rageblade
-Leona|tank|Warmog's Armor,Thief's Gloves
-Locke|AD|Hextech Gunblade,Edge of Night,Rabadon's Deathcap
-Mel|AP|Red Buff,Spear of Shojin,Hextech Gunblade
-Shyvana|tank|Warmog's Armor,Titan's Resolve
-Thresh|tank|Warmog's Armor,Titan's Resolve
-Vayne|AD|Kraken's Fury,Guinsoo's Rageblade,Red Buff
-Wukong|tank|Warmog's Armor
-Xayah|AD|Infinity Edge,Giant Slayer,Spear of Shojin
-Yasuo|AD|Giant Slayer,Striker's Flail,Red Buff
-Yone|AD|Sterak's Gage,Titan's Resolve,Last Whisper
-Yorick|tank|Warmog's Armor,Thief's Gloves
-Yuumi|util|Red Buff,Hextech Gunblade,Rabadon's Deathcap
-Zac|tank|Warmog's Armor
-Akali (K/DA)|AD|Sterak's Gage,Infinity Edge,Bloodthirster
-Akali (True Damage)|AD|Edge of Night
-Aphelios|AD|Red Buff,Kraken's Fury,Hextech Gunblade
-Dr. Mundo|tank|Warmog's Armor,Thief's Gloves
-Gwen|AP|Edge of Night,Red Buff,Giant Slayer
-Janna|util|Rabadon's Deathcap,Spear of Shojin,Red Buff
-Lee Sin|AD|Infinity Edge,Bloodthirster,Sterak's Gage
-Miss Fortune|AD|Red Buff,Kraken's Fury,Last Whisper
-Mordekaiser|AD|Guinsoo's Rageblade,Giant Slayer,Titan's Resolve
-Nidalee|AP|Spear of Shojin,Rabadon's Deathcap,Red Buff
-Nunu & Willump|tank|Rabadon's Deathcap,Bloodthirster,Thief's Gloves
-Pyke|AD|Striker's Flail,Giant Slayer,Sterak's Gage
-Rell|tank|Warmog's Armor,Thief's Gloves
-Taliyah|AP|Giant Slayer,Hextech Gunblade,Rabadon's Deathcap
-Teemo|AP|Red Buff,Rabadon's Deathcap,Striker's Flail
-Twisted Fate|AP|Hextech Gunblade,Giant Slayer,Last Whisper
-Vi|AD|Infinity Edge,Titan's Resolve,Guinsoo's Rageblade
-Vladimir|AP|Red Buff,Spear of Shojin,Rabadon's Deathcap
-Zeri|AD|Hextech Gunblade,Spear of Shojin,Striker's Flail
+Seraphine|AP|Void Staff,Spear of Shojin,Rabadon's Deathcap
+Tristana|AD|Last Whisper,Kraken's Fury,Giant Slayer
+Amumu|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
+Bard|util|Spear of Shojin,Jeweled Gauntlet,Striker's Flail
+Braum|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
+Briar|AD|Bloodthirster,Sterak's Gage,Titan's Resolve
+Draven|AD|Spear of Shojin,Infinity Edge,Last Whisper
+Ekko|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
+Evelynn|AP|Spear of Shojin,Jeweled Gauntlet,Striker's Flail
+Galio|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
+K'Sante|tank|Spirit Visage,Gargoyle Stoneplate,Warmog's Armor
+Kai'Sa|AD|Guinsoo's Rageblade,Kraken's Fury,Last Whisper
+Malzahar|AP|Rabadon's Deathcap,Jeweled Gauntlet,Striker's Flail
+Senna|AD|Spear of Shojin,Spear of Shojin,Infinity Edge
+Swain|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
+Syndra|AP|Last Whisper,Giant Slayer,Hextech Gunblade
+Tibbers|tank|Warmog's Armor,Thief's Gloves,Sterak's Gage
+Viego|AD|Edge of Night,Infinity Edge,Hand of Justice
+Ahri|AP|Striker's Flail,Spear of Shojin,Rabadon's Deathcap
+Alistar|tank|Protector's Vow,Protector's Vow,Protector's Vow
+Alune|AP|Spear of Shojin,Void Staff,Morellonomicon
+Aurora|AP|Spear of Shojin,Jeweled Gauntlet,Striker's Flail
+Garen|tank|Sterak's Gage,Sterak's Gage,Gargoyle Stoneplate
+Graves|AD|Sterak's Gage,Hand of Justice,Striker's Flail
+Jhin|AD|Deathblade,Infinity Edge,Last Whisper
+Jinx|AD|Infinity Edge,Guinsoo's Rageblade,Last Whisper
+Kayle|AP|Guinsoo's Rageblade,Jeweled Gauntlet,Striker's Flail
+Leona|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
+Locke|AP|Edge of Night,Jeweled Gauntlet,Hand of Justice
+Mel|AP|Spear of Shojin,Void Staff,Morellonomicon
+Shyvana|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
+Thresh|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
+Vayne|AD|Guinsoo's Rageblade,Kraken's Fury,Last Whisper
+Wukong|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
+Xayah|AD|Spear of Shojin,Infinity Edge,Last Whisper
+Yasuo|AD|Edge of Night,Infinity Edge,Hand of Justice
+Yone|AD|Edge of Night,Infinity Edge,Hand of Justice
+Yorick|tank|Spirit Visage,Gargoyle Stoneplate,Warmog's Armor
+Yuumi|util|Spear of Shojin,Rabadon's Deathcap,Jeweled Gauntlet
+Zac|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
+Akali (K/DA)|AD|Giant Slayer,Spear of Shojin,Edge of Night
+Akali (True Damage)|AD|Giant Slayer,Void Staff,Hextech Gunblade
+Aphelios|AD|Infinity Edge,Guinsoo's Rageblade,Last Whisper
+Dr. Mundo|tank|Spirit Visage,Gargoyle Stoneplate,Warmog's Armor
+Gwen|AP|Rabadon's Deathcap,Void Staff,Edge of Night
+Janna|util|Red Buff,Spear of Shojin,Nashor's Tooth
+Lee Sin|AD|Edge of Night,Sterak's Gage,Hextech Gunblade
+Miss Fortune|AD|Spear of Shojin,Infinity Edge,Last Whisper
+Mordekaiser|AD|Edge of Night,Bloodthirster,Guinsoo's Rageblade
+Nidalee|AP|Spear of Shojin,Jeweled Gauntlet,Striker's Flail
+Nunu & Willump|tank|Gargoyle Stoneplate,Sunfire Cape,Thief's Gloves
+Pyke|AD|Edge of Night,Sterak's Gage,Hand of Justice
+Rell|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
+Taliyah|AP|Spear of Shojin,Jeweled Gauntlet,Striker's Flail
+Teemo|AP|Spear of Shojin,Jeweled Gauntlet,Striker's Flail
+Twisted Fate|AP|Guinsoo's Rageblade,Jeweled Gauntlet,Striker's Flail
+Vi|AD|Bloodthirster,Sterak's Gage,Titan's Resolve
+Vladimir|AP|Morellonomicon,Blue Buff,Adaptive Helm
+Zeri|AD|Spear of Shojin,Infinity Edge,Last Whisper
 Baron Nashor|tank|
-Rakan|util|Bloodthirster,Red Buff,Edge of Night
+Rakan|tank|Gargoyle Stoneplate,Sunfire Cape,Thief's Gloves
 Smeech|AD|Bloodthirster,Sterak's Gage,Titan's Resolve
-Sona|util|
+Sona|util|Jeweled Gauntlet,Blue Buff,Adaptive Helm
 `;
 const ROLE_DEFAULTS = {
   AD:["Infinity Edge","Last Whisper","Giant Slayer"],
