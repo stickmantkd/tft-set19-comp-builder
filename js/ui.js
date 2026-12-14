@@ -438,3 +438,11 @@ document.getElementById("resetAll").onclick = e=>{
 };
 
 applyCollab(); renderCollab(); renderControls(); refresh(); setPoolOpen(S.poolOpen);
+
+/* ---------- HOW TO USE ---------- */
+{
+  const dlg = document.getElementById("help");
+  document.getElementById("helpOpen").onclick = ()=> dlg.showModal();
+  document.getElementById("helpClose").onclick = ()=> dlg.close();
+  dlg.addEventListener("click", e=>{ if (e.target===dlg) dlg.close(); }); // click on the backdrop
+}

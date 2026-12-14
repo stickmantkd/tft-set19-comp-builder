@@ -1,5 +1,7 @@
 # TFT Set 19 Comp Builder (Prismatic Tour)
 
+**Live site: https://stickmantkd.github.io/tft-set19-comp-builder/**
+
 A fast team-comp finder for **Teamfight Tactics Set 19 "Prismatic Tour"**, built around **Jazz**, the trait that gets stronger for every other trait you have active.
 
 Pick your level, emblems and options, press **Build comps**, and get 6 different boards that activate as many traits as possible while still being playable. Copy any board straight into the in-game Team Planner.
@@ -8,36 +10,9 @@ Data: patch 19.1 (Dec 8 update).
 
 ## How to use
 
-1. Open `index.html` in any browser. There's nothing to install, and it works offline.
-2. Set your filters at the top:
-   - **Level** and **extra team slots** (0–3)
-   - **Spare Spatula / Frying Pan**: the builder crafts them into emblems that fit the board
-   - **Jazz**: Exclude, Best, or exactly 2, 3 or 4 Jazz
-   - **Smeech**: Auto, Include or Exclude (needs level 9)
-   - **Collab** group and Collab 3 or 5 target
-   - **Playstyle** (Reroll / Fast 8 / Fast 9) and **Priority**, from more traits to a stronger board
-   - **Goal**: Wide, Balanced or Deep, plus **Trait Ladder augment** mode
-   - **Highest unit cost**, plus **Realistic shop odds**: avoids units that are hard to find at your level
-   - **Must include traits**, **Emblems** you hold, and **Unlockable units** (All, Mine only, or None)
-3. Press **Build comps**.
+Open the [live site](https://stickmantkd.github.io/tft-set19-comp-builder/) and press **How to use** at the top for a guide to every option.
 
-Each comp card shows:
-- the units, sorted by cost
-- recommended items for the carries and tank
-- where to put emblems, and what to craft from your spare Spatulas and Pans
-- the Jazz bonus
-- how easy the board is to hit (Easy / OK / Hard) and its playstyle
-- the Trait Ladder step reached, when that mode is on
-- the active traits
-
-Card buttons:
-- **Copy**: copies the in-game Team Planner code.
-- **Copy text**: copies a plain summary.
-- **Lock these units**: keeps the whole board as a starting point for your next build.
-
-The **Champion pool** at the bottom (click to open) lets you lock or ban single units. **Reset filters** clears everything; you can undo it for 6 seconds afterwards.
-
-Your settings are saved in your browser.
+To use it offline, download this repository and open `index.html` in any browser. There's nothing to install.
 
 ## Host it on GitHub Pages
 
