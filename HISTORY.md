@@ -1,0 +1,46 @@
+# Change history
+
+What was built, in order, with the user's request behind each change. The whole conversation is in [history/sessions/2026-12-session-dfde40d3.md](history/sessions/2026-12-session-dfde40d3.md) (Claude Code session `dfde40d3-282b-4566-b8a2-85574ca4399d`, 2026-12-02 → 2026-12-14).
+
+## 2026-12-02: first version
+- **Comp builder** ("quickly create a comp, option for emblem and include Jazz or not"). Single HTML file with all 94 Set 19 units, trait data, and a search that maximises active traits. Jazz: Exclude / Best / exactly 2, 3, 4. Emblems up to 3 per trait with holder suggestions. Level 6–10, max unit cost, Goal Wide / Balanced / Deep. Champion pool with lock / ban.
+- Fixed: localStorage blocked in preview (try/catch). Search was 8.5 s; rewrote scoring with typed arrays (`fastScore`), now ~1 s.
+- **Champion icons** on unit tiles.
+- **Item recommendations** for each carry (and tank).
+
+## 2026-12-04
+- **Collab** group picker (40 preset groups) and Collab 3 / 5 target.
+- **Unlockable units** option, then a **search bar** for the "Mine" list.
+
+## 2026-12-05
+- **Smeech** option (needs level 9).
+- **Set 19 skin art** for every champion.
+- **Copy**: first a text summary; user meant the in-game **Team Planner code**. Built it from Blitz planner ids; user confirmed "it works in game". Copy text kept as a second button.
+- **Split into files** (index.html, css/, js/, art/ saved locally) for faster loading and cheaper edits.
+- Layout: more filter space, smaller comp cards; items shown as icons only.
+- **Playability scoring**: carry / tank cost matters (4-cost carry + 4-cost tank beats 4 + 3); Reroll / Fast 8 / Fast 9 playstyle; Priority made a 5-step scale.
+- Collab search fixed (punctuation / spaces, changing group after auto-pick).
+- Filters wider, comps smaller; Emblems moved before Unlockables.
+- **Collapsible champion pool**; **one-page layout** with filters on top; moved controls closer per screenshot.
+- **Spare Spatula / Frying Pan**: crafted into emblems inside the search, so the board is planned around them.
+- Fixed: +/− overlap on spare steppers; "?" cursor on items (now instant CSS tooltips); R&B icon 404.
+- Unlockables icon-only with hover name + unlock condition.
+- Changing Spatula / Pan no longer auto-builds ("dont do that").
+- Unlockables: All / Mine only / None presets (Mine list remembered) + Clear button.
+
+## 2026-12-06
+- **Must include traits** checkboxes, then icon-only with hover name, then split into **Origins** and **Classes**.
+- **Emblem section** icon-only with hover name, using the real emblem item icons.
+
+## 2026-12-10: patch update
+- Patch 19.1 (Dec 8 update): Nasus, Renata Glasc, Galio, Syndra no longer need unlocking (32 unlockables remain).
+- **Item builds** refreshed from tactics.tools Item Trios (Dec 8–10 games); six role changes (Rakan tank, Kennen AP, Sett AD, Annie tank, Locke AP, Katarina AP).
+
+## 2026-12-14
+- **Smeech** no longer depends on the unlock list: Auto / Include / Exclude on its own.
+- **Extra team slots** 0–3 (was a single +1 Crown toggle; old saves migrate).
+- **Reset filters** button with 6 s undo.
+- **Trait Ladder mode** (augment): checkbox under Goal, sets Goal to Wide, scores ladder steps (big weight at 9, 13, 14), card shows step reached, next reward and how to close a 1–2 trait gap. Tested: step 9 at L8–9, 13 at L10 with an emblem + 2 Spatulas, 14 with +1 slot.
+- **Realistic shop odds** (on by default): penalises hard-to-hit units for your level (main carry / tank need 3 copies); card shows Easy / OK / Hard to hit with the hardest unit and an easier level. Cut 5-costs at L7–9 with trait counts nearly unchanged.
+- Discussed hosting on **GitHub Pages** (works as is; not set up yet).
+- Added this file, [CLAUDE.md](CLAUDE.md), and the session log under `history/`.
