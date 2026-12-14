@@ -40,7 +40,8 @@ The living part of the project notes: update it after every meaningful change (s
 
 Newest first; full list in [HISTORY.md](HISTORY.md).
 
-- Trait Ladder page: Level by level climb (board per level with add / sell). Asset version `20261214f`.
+- Level by level climb made realistic: per-level cost caps (one 3-cost at Lv4, two at Lv5–6, no 4-costs before Lv8). Asset version `20261214g`.
+- Trait Ladder page: Level by level climb (board per level with add / sell).
 - Trait Ladder moved to its own page, `ladder.html`.
 - Fixed sideways scrolling on wide screens (edge tooltips open inward).
 - Comp list is now compact rows; full details open in a popup card.

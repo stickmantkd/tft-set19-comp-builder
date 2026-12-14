@@ -200,8 +200,10 @@ function ladderScore(n){
 }
 /* ---------- LADDER CLIMB ----------
    Level-by-level boards that lead to a finished comp: what to add and sell at each level.
-   Works backward from the final board. Each earlier board uses only costs the shop shows often
-   at that level (>= 10% odds, no 7-costs), and prefers keeping units the next board still uses. */
+   Works backward from the final board. Each earlier board only uses costs you can realistically
+   hold at that level: a cost needs >= 15% shop odds, and while its odds are under 30% only one
+   (15-19%) or two (20-29%) units of it fit, e.g. one 3-cost at level 4, no 4-costs before level 8.
+   No 7-costs. Prefers keeping units the next board still uses. */
 const CLIMB_FROM = 4;
 function climbTraits(ids){
   CNT.fill(0);
@@ -218,13 +220,21 @@ function climbTraits(ids){
   return {nonUnique, tierSum};
 }
 function climbPool(L){
-  return UNITS.filter(u=>u.slots===1 && u.cost<=5 && SHOP_ODDS[L][u.cost-1]>=10 && S.pin[u.id]!=="ban"
+  return UNITS.filter(u=>u.slots===1 && u.cost<=5 && SHOP_ODDS[L][u.cost-1]>=15 && S.pin[u.id]!=="ban"
     && u.name!=="Smeech" && eligible(u) && !(u.minLevel && u.minLevel > L)).map(u=>u.id);
 }
-function climbBoard(size, pool, next, final){
+/* how many units of each cost a board at level L can realistically hold */
+function climbCaps(L){
+  return [1,2,3,4,5].map(c=>{ const o = SHOP_ODDS[L][c-1]; return o>=30 ? 99 : o>=20 ? 2 : o>=15 ? 1 : 0; });
+}
+function climbBoard(size, pool, next, final, caps){
   const nextSet = new Set(next), finalSet = new Set(final);
+  const per = [0,0,0,0,0];
   const sc = (ids)=>{ const r = climbTraits(ids); let s = r.nonUnique*100 + r.tierSum*4;
-    for (const i of ids){ if (nextSet.has(i)) s += 30; if (finalSet.has(i)) s += 8; } return s; };
+    per.fill(0);
+    for (const i of ids){ if (nextSet.has(i)) s += 30; if (finalSet.has(i)) s += 8; per[UNITS[i].cost-1]++; }
+    for (let c=0;c<5;c++) if (per[c] > caps[c]) s -= 2000*(per[c]-caps[c]);
+    return s; };
   const ok = (set, c)=> CONFLICT[c]===undefined || !set.has(CONFLICT[c]);
   const fill = (cur)=>{                                   // add the best unit until the board is full
     while (cur.length < size){
@@ -268,7 +278,7 @@ function climbPath(finalIds){
   const boards = {[Lf]: finalIds.slice()};
   for (let L = Lf-1; L >= CLIMB_FROM; L--){
     const size = Math.min(L + extra, N - (Lf - L));        // one more unit per level up
-    boards[L] = climbBoard(size, climbPool(L), boards[L+1], finalIds);
+    boards[L] = climbBoard(size, climbPool(L), boards[L+1], finalIds, climbCaps(L));
   }
   const out = []; let prev = [], prevN = 0;
   for (let L = Math.min(CLIMB_FROM, Lf); L <= Lf; L++){
