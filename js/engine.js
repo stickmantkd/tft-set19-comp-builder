@@ -1,13 +1,14 @@
 /* Comp engine: settings state, eligibility, scoring, search, item plan. No rendering. */
 /* ---------- STATE ---------- */
-const DEFAULTS = {level:9, crown:false, jazz:"2", goal:"wide", maxcost:7, unlockMode:"all", unlocked:{}, smeech:"auto", play:"auto", focus:"balanced", poolOpen:false, spat:0, pan:0, req:{}, collab:0, collabNeed:0, emblems:{}, pin:{}};
+const DEFAULTS = {level:9, extra:0, jazz:"2", goal:"wide", maxcost:7, unlockMode:"all", unlocked:{}, smeech:"auto", play:"auto", focus:"balanced", poolOpen:false, spat:0, pan:0, req:{}, collab:0, collabNeed:0, emblems:{}, pin:{}};
 let stored = {};
 try { stored = JSON.parse(localStorage.getItem("tft19-builder")||"{}"); } catch(e) {}
 let S = Object.assign({}, DEFAULTS, stored);
 S.req = Object.assign({}, S.req); S.emblems = Object.fromEntries(Object.entries(S.emblems||{}).filter(([t])=>EMBLEM_TRAITS.includes(t))); S.pin = Object.assign({}, S.pin); S.unlocked = Object.assign({}, S.unlocked);
 if (stored.unlockables===false && !stored.unlockMode) S.unlockMode = "none";
 const save = ()=>{ try { localStorage.setItem("tft19-builder", JSON.stringify(S)); } catch(e) {} };
-const teamSize = ()=> S.level + (S.crown?1:0);
+if (stored.crown && stored.extra===undefined) S.extra = 1;   // old +1 checkbox
+const teamSize = ()=> S.level + (S.extra||0);
 
 /* ---------- POOL ---------- */
 function eligible(u){

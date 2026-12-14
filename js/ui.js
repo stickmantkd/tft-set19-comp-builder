@@ -48,7 +48,7 @@ function renderControls(){
   seg("focus", [["traits","Traits"],["leantraits","Lean traits"],["balanced","Balanced"],["leanplay","Lean board"],["play","Strong board"]], "focus", refresh);
   seg("goal", [["wide","Wide"],["balanced","Balanced"],["deep","Deep"]], "goal", refresh);
   seg("maxcost", [[3,"≤3"],[4,"≤4"],[5,"≤5"],[7,"7"]], "maxcost", refresh);
-  document.getElementById("crown").checked = S.crown;
+  renderSlots();
   seg("unlockMode", [["all","All"],["mine","Mine only"],["none","None"]], "unlockMode", refresh);
 }
 function refresh(){
@@ -63,7 +63,15 @@ function refresh(){
   document.getElementById("slotNote").textContent = teamSize()+" units on board";
   renderEmblems(); renderPool();
 }
-document.getElementById("crown").onchange=e=>{S.crown=e.target.checked;save();refresh();};
+function renderSlots(){
+  const n = S.extra||0;
+  document.getElementById("slotN").textContent = n;
+  document.getElementById("slots").classList.toggle("on", n>0);
+  document.getElementById("slotMinus").disabled = n<=0;
+  document.getElementById("slotPlus").disabled = n>=3;
+}
+document.getElementById("slotMinus").onclick=()=>{ S.extra=Math.max(0,(S.extra||0)-1); save(); renderSlots(); refresh(); };
+document.getElementById("slotPlus").onclick=()=>{ S.extra=Math.min(3,(S.extra||0)+1); save(); renderSlots(); refresh(); };
 const compIcon = name => `<img class="cico" src="art/components/${COMPONENT_ICON[name]}.png" alt="${name}" title="${name}" loading="lazy">`;
 let lastRes = null;
 function renderSpares(){
@@ -261,7 +269,7 @@ function teamCode(team){
 }
 function compText(letter, ev, sorted, holders, traitList, plan){
   const L = [];
-  let head = `TFT Set 19 comp ${letter} · Level ${S.level}${S.crown?" (+1 slot)":""} · ${ev.nonUnique} active traits · ${ev.cost} total cost`;
+  let head = `TFT Set 19 comp ${letter} · Level ${S.level}${S.extra?` (+${S.extra} slot${S.extra>1?"s":""})`:""} · ${ev.nonUnique} active traits · ${ev.cost} total cost`;
   if (ev.jazzTier){ const [hp,da]=JAZZ_VALUES[ev.jazzTier-1]; head += ` · Jazz ${[2,3,4][ev.jazzTier-1]}: +${fmt(ev.nonUnique*hp)}% HP, +${fmt(ev.nonUnique*da)}% Dmg Amp`; }
   L.push(head, "");
   L.push("Units: " + sorted.map(u=>`${u.name} (${u.cost})`).join(", "));
@@ -303,7 +311,7 @@ function renderResults(res){
   if (res.error){ el.innerHTML=`<div class="err">${res.error}</div>`; return; }
   if (!res.picked.length){ el.innerHTML=`<div class="empty">No comps found. Try loosening the settings.</div>`; return; }
   const jazzLabel = {off:"no Jazz",any:"best Jazz","2":"Jazz 2","3":"Jazz 3","4":"Jazz 4"}[S.jazz];
-  document.getElementById("resMeta").textContent=`Level ${S.level}${S.crown?" +1":""} · ${res.N} units · ${PLAY_LABEL[playStyle()]} · ${jazzLabel} · ${res.explored} distinct boards explored`;
+  document.getElementById("resMeta").textContent=`Level ${S.level}${S.extra?` +${S.extra}`:""} · ${res.N} units · ${PLAY_LABEL[playStyle()]} · ${jazzLabel} · ${res.explored} distinct boards explored`;
   const wrap=document.createElement("div"); wrap.className="comps";
   res.picked.forEach((c,idx)=>{
     const ev=c.ev; const play=playOf(c.ids); const plan=itemPlan(ev.team, play);
