@@ -325,8 +325,9 @@ function copyText(txt, btn, label){
     btn.textContent = ok ? "Copied" : "Press Ctrl+C"; setTimeout(()=>btn.textContent=label, 2200);
     if (ok) return;
     // clipboard blocked: show the text selected so it can be copied by hand
-    const comp = btn.closest(".comp"); let box = comp.querySelector(".copybox");
-    if (!box){ box = document.createElement("textarea"); box.className="copybox"; box.readOnly=true; box.setAttribute("aria-label","Comp text to copy"); comp.querySelector(".comp-top").after(box); }
+    const comp = btn.closest(".comp, .crow"); let box = comp.querySelector(".copybox");
+    if (!box){ box = document.createElement("textarea"); box.className="copybox"; box.readOnly=true; box.setAttribute("aria-label","Comp text to copy");
+      const top = comp.querySelector(".comp-top"); top ? top.after(box) : comp.append(box); }
     box.value = txt; box.rows = txt.split(String.fromCharCode(10)).length; box.focus(); box.select();
   };
   const legacy = ()=>{
@@ -338,75 +339,135 @@ function copyText(txt, btn, label){
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(()=>done(true), legacy);
   else legacy();
 }
+/* everything one comp needs, computed once and shared by its row and its detail card */
+function compData(c, idx){
+  const ev=c.ev, play=playOf(c.ids), plan=itemPlan(ev.team, play);
+  const holders=assignEmblems(ev, new Set(plan.map(p=>p.u.id)));
+  const sorted = ev.team.slice().sort((a,b)=>a.cost-b.cost||a.name.localeCompare(b.name));
+  const traitList = Object.entries(ev.counts).map(([t,n])=>({t,n,tier:tierOf(t,n)}))
+    .sort((a,b)=>(b.tier>0)-(a.tier>0) || TRAITS[a.t].unique-TRAITS[b.t].unique || b.tier-a.tier || b.n-a.n || a.t.localeCompare(b.t));
+  return {c, idx, letter:String.fromCharCode(65+idx), ev, play, plan, holders, sorted, traitList};
+}
+function bindCopy(root, d){
+  root.querySelector('[data-a="code"]').onclick=(e)=>{
+    e.stopPropagation();
+    const tc = teamCode(d.ev.team);
+    copyText(tc.code, e.currentTarget, "Copy team code");
+    if (tc.dropped) e.currentTarget.title = `Team Planner holds 10 champions; ${tc.dropped} lowest-cost left out.`;
+  };
+  root.querySelector('[data-a="copy"]').onclick=(e)=>{
+    e.stopPropagation();
+    copyText(compText(d.letter, d.ev, d.sorted, d.holders, d.traitList, d.plan) + String.fromCharCode(10) + "Team code: " + teamCode(d.ev.team).code, e.currentTarget, "Copy text");
+  };
+}
+/* compact row for the results list: units, active traits, cost, playstyle, copy buttons */
+function compRow(d){
+  const {ev, play, sorted, traitList, letter} = d;
+  const row=document.createElement("article"); row.className="crow"; row.style.animationDelay=(d.idx*40)+"ms";
+  const unitsHTML = sorted.map(u=>`<span class="cu${u.cost===7?" c7":""}" style="--cc:var(--c${u.cost===7?5:u.cost})" title="${u.name} (${u.cost})${d.holders[u.id]?` + ${d.holders[u.id].join(", ")} emblem`:""}">${iconHTML(u,"ico")}${d.holders[u.id]?`<i class="cu-emb" aria-hidden="true"></i>`:""}</span>`).join("");
+  const on = traitList.filter(x=>x.tier && !TRAITS[x.t].unique);
+  const uniq = traitList.filter(x=>x.tier && TRAITS[x.t].unique).length;
+  const traitsHTML = on.map(({t,n,tier})=>`<span class="ct ${tierClass(t,tier)}${t==="Jazz"?" jazz":""}${S.req[t]?" req":""}" title="${t} ${n} (${TRAITS[t].bp.join("/")})"><img src="art/traits/${artSlug(t)}.svg" alt="" width="16" height="16"><b>${n}</b><span class="sr">${t}</span></span>`).join("")
+    + (uniq?`<span class="ct-more" title="Unique traits (one champion each)">+${uniq} unique</span>`:"");
+  row.innerHTML = `<button class="crow-open" type="button" aria-haspopup="dialog" aria-label="Comp ${letter}: open details">
+      <span class="rank">${letter}</span>
+      <span class="crow-body"><span class="cunits">${unitsHTML}</span><span class="ctraits">${traitsHTML}</span></span>
+      <span class="crow-stats">
+        <span class="stat"><b>${ev.nonUnique}</b><span>traits</span></span>
+        <span class="stat"><b>${ev.cost}</b><span>cost</span></span>
+        <span class="stat"><b>${PLAY_LABEL[play.style]}</b><span>type</span></span>
+      </span>
+    </button>
+    <div class="comp-actions"><button class="btn primary" data-a="code" type="button" title="Paste into the in-game Team Planner">Copy team code</button><button class="btn" data-a="copy" type="button" title="Units, traits and items as text">Copy text</button></div>`;
+  bindCopy(row, d);
+  row.querySelector(".crow-open").onclick = ()=> openComp(d.idx);
+  return row;
+}
+/* full detail card, shown in the comp popup */
+function compCard(d){
+  const {ev, play, plan, holders, sorted, traitList, c} = d;
+  const itemsHTML = plan.length ? `<div class="items">${plan.map(p=>`
+    <div class="ih" style="--cc:var(--c${p.u.cost===7?5:p.u.cost})">
+      ${iconHTML(p.u,"ico sm")}
+      <div class="who"><b>${p.u.name}</b><span>${p.label}</span></div>
+      <div class="its">${p.items.map(it=>`<span class="it${it.gen?" gen":""}" role="img" tabindex="0" aria-label="${it.name}" data-tip="${it.name}${it.gen?" (general pick, no match data)":""}">${itemIcon(it.name)}</span>`).join("")}</div>
+    </div>`).join("")}</div>` : "";
+  const div=document.createElement("article"); div.className="comp";
+  let jazzHTML="";
+  if (ev.jazzTier){
+    const [hp,da]=JAZZ_VALUES[ev.jazzTier-1];
+    jazzHTML=`<div class="jazzread" title="Jazz ${[2,3,4][ev.jazzTier-1]}: ${hp}% HP and ${da}% Damage Amp per active non-unique trait">
+      <div class="stat"><b>+${fmt(ev.nonUnique*hp)}%</b><span>team Health</span></div>
+      <div class="stat"><b>+${fmt(ev.nonUnique*da)}%</b><span>team Dmg Amp</span></div>
+      <div class="stat"><b>+${fmt(ev.nonUnique*hp*JAZZ_UNIT_MULT)}% / ${fmt(ev.nonUnique*da*JAZZ_UNIT_MULT)}%</b><span>on Jazz units</span></div></div>`;
+  }
+  const unitsHTML = sorted.map(u=>`<div class="unit${u.cost===7?" c7":""}${S.pin[u.id]==="lock"?" locked":""}" style="--cc:var(--c${u.cost===7?5:u.cost})">
+    ${iconHTML(u,"ico")}<div class="txt">
+    <div class="nm">${u.name}<i>${u.cost}</i></div><div class="tr">${u.traits.join(" · ")}</div>
+    ${holders[u.id]?`<span class="emblem-on">+ ${holders[u.id].join(", ")} emblem</span>`:""}</div></div>`).join("");
+  const traitsHTML = traitList.map(({t,n,tier})=>{
+    const bp=TRAITS[t].bp;
+    const bpStr = TRAITS[t].unique ? "unique" : bp.map(b=>n>=b?`<b>${b}</b>`:b).join("/");
+    const cls = (tier ? "on "+tierClass(t,tier) : "off") + (S.req[t] ? " req" : "");
+    return `<span class="tc ${cls}${t==="Jazz"?" jazz":""}"><span class="cnt">${n}</span>${t} <span class="bp">${bpStr}</span></span>`;
+  }).join("");
+  const wastedTxt = Object.entries(ev.wasted).map(([t,n])=>`${n} ${t}`).join(", ");
+  const missed = Object.keys(S.req).filter(t=>!tierOf(t, ev.counts[t]||0));
+  div.innerHTML=`<div class="comp-top">
+      <div class="stat"><b>${ev.nonUnique}</b><span>active traits${ev.active>ev.nonUnique?` (+${ev.active-ev.nonUnique} unique)`:""}</span></div>
+      <div class="stat"><b>${ev.cost}</b><span>total cost</span></div>
+      ${hitHTML(c.ids, play)}
+      <div class="playread g${play.grade}" title="${play.notes.length?play.notes.join(' · '):'Carry and tank fit this playstyle'}"><b>${play.grade}</b><div class="stat"><b>${PLAY_LABEL[play.style]}</b><span>board strength ${Math.round(play.score)}/100</span></div></div>
+      ${jazzHTML}
+      <div class="comp-actions"><button class="btn" data-a="lock" type="button">Lock these units</button><button class="btn primary" data-a="code" type="button" title="Paste into the in-game Team Planner">Copy team code</button><button class="btn" data-a="copy" type="button" title="Units, traits and items as text">Copy text</button></div>
+    </div>
+    <div class="units">${unitsHTML}</div>
+    ${itemsHTML}
+    ${craftHTML(ev, holders)}
+    ${ladderHTML(ev)}
+    <div class="traits">${traitsHTML}</div>
+    ${missed.length?`<p class="note warn">Could not activate: ${missed.join(", ")}</p>`:""}
+    ${play.notes.length?`<p class="note warn">${play.notes.join(" · ")}</p>`:""}
+    ${wastedTxt?`<p class="note">No unit can hold: ${wastedTxt} emblem. Swap in a unit without that trait.</p>`:""}
+    ${ev.jazzTier?`<p class="note"><b>Jazz ${[2,3,4][ev.jazzTier-1]}</b> counts ${ev.nonUnique} active non-unique traits, Jazz included.</p>`:""}`;
+  div.querySelector('[data-a="lock"]').onclick=()=>{ for(const u of ev.team) S.pin[u.id]="lock"; save(); document.getElementById("compDlg").close(); setPoolOpen(true); renderPool(); document.getElementById("poolTitle").scrollIntoView({behavior:"smooth"}); };
+  bindCopy(div, d);
+  return div;
+}
+let shownComps = [];
+function openComp(idx){
+  const dlg = document.getElementById("compDlg"), d = shownComps[idx];
+  if (!d) return;
+  dlg.dataset.idx = idx;
+  document.getElementById("compDlgTitle").textContent = `Comp ${d.letter}`;
+  document.getElementById("compDlgPrev").disabled = idx===0;
+  document.getElementById("compDlgNext").disabled = idx===shownComps.length-1;
+  const body = document.getElementById("compDlgBody"); body.innerHTML=""; body.appendChild(compCard(d)); body.scrollTop = 0;
+  if (!dlg.open) dlg.showModal();
+}
+{
+  const dlg = document.getElementById("compDlg");
+  document.getElementById("compDlgClose").onclick = ()=> dlg.close();
+  document.getElementById("compDlgPrev").onclick = ()=> openComp(+dlg.dataset.idx-1);
+  document.getElementById("compDlgNext").onclick = ()=> openComp(+dlg.dataset.idx+1);
+  dlg.addEventListener("click", e=>{ if (e.target===dlg) dlg.close(); });
+  dlg.addEventListener("keydown", e=>{
+    if (e.target.closest("input,textarea")) return;
+    if (e.key==="ArrowLeft" && +dlg.dataset.idx>0) openComp(+dlg.dataset.idx-1);
+    if (e.key==="ArrowRight" && +dlg.dataset.idx<shownComps.length-1) openComp(+dlg.dataset.idx+1);
+  });
+}
 function renderResults(res){
   const el=document.getElementById("results");
   document.getElementById("resMeta").textContent="";
+  shownComps = [];
   if (res.error){ el.innerHTML=`<div class="err">${res.error}</div>`; return; }
   if (!res.picked.length){ el.innerHTML=`<div class="empty">No comps found. Try loosening the settings.</div>`; return; }
   const jazzLabel = {off:"no Jazz",any:"best Jazz","2":"Jazz 2","3":"Jazz 3","4":"Jazz 4"}[S.jazz];
-  document.getElementById("resMeta").textContent=`Level ${S.level}${S.extra?` +${S.extra}`:""} · ${res.N} units · ${PLAY_LABEL[playStyle()]} · ${jazzLabel} · ${res.explored} distinct boards explored`;
+  document.getElementById("resMeta").textContent=`Level ${S.level}${S.extra?` +${S.extra}`:""} · ${res.N} units · ${PLAY_LABEL[playStyle()]} · ${jazzLabel} · ${res.explored} distinct boards explored · click a comp for details`;
   const wrap=document.createElement("div"); wrap.className="comps";
-  res.picked.forEach((c,idx)=>{
-    const ev=c.ev; const play=playOf(c.ids); const plan=itemPlan(ev.team, play);
-    const holders=assignEmblems(ev, new Set(plan.map(p=>p.u.id)));
-    const itemsHTML = plan.length ? `<div class="items">${plan.map(p=>`
-      <div class="ih" style="--cc:var(--c${p.u.cost===7?5:p.u.cost})">
-        ${iconHTML(p.u,"ico sm")}
-        <div class="who"><b>${p.u.name}</b><span>${p.label}</span></div>
-        <div class="its">${p.items.map(it=>`<span class="it${it.gen?" gen":""}" role="img" tabindex="0" aria-label="${it.name}" data-tip="${it.name}${it.gen?" (general pick, no match data)":""}">${itemIcon(it.name)}</span>`).join("")}</div>
-      </div>`).join("")}</div>` : "";
-    const div=document.createElement("article"); div.className="comp"; div.style.animationDelay=(idx*50)+"ms";
-    let jazzHTML="";
-    if (ev.jazzTier){
-      const [hp,da]=JAZZ_VALUES[ev.jazzTier-1];
-      jazzHTML=`<div class="jazzread" title="Jazz ${[2,3,4][ev.jazzTier-1]}: ${hp}% HP and ${da}% Damage Amp per active non-unique trait">
-        <div class="stat"><b>+${fmt(ev.nonUnique*hp)}%</b><span>team Health</span></div>
-        <div class="stat"><b>+${fmt(ev.nonUnique*da)}%</b><span>team Dmg Amp</span></div>
-        <div class="stat"><b>+${fmt(ev.nonUnique*hp*JAZZ_UNIT_MULT)}% / ${fmt(ev.nonUnique*da*JAZZ_UNIT_MULT)}%</b><span>on Jazz units</span></div></div>`;
-    }
-    const sorted = ev.team.slice().sort((a,b)=>a.cost-b.cost||a.name.localeCompare(b.name));
-    const unitsHTML = sorted.map(u=>`<div class="unit${u.cost===7?" c7":""}${S.pin[u.id]==="lock"?" locked":""}" style="--cc:var(--c${u.cost===7?5:u.cost})">
-      ${iconHTML(u,"ico")}<div class="txt">
-      <div class="nm">${u.name}<i>${u.cost}</i></div><div class="tr">${u.traits.join(" · ")}</div>
-      ${holders[u.id]?`<span class="emblem-on">+ ${holders[u.id].join(", ")} emblem</span>`:""}</div></div>`).join("");
-    const traitList = Object.entries(ev.counts).map(([t,n])=>({t,n,tier:tierOf(t,n)}))
-      .sort((a,b)=>(b.tier>0)-(a.tier>0) || TRAITS[a.t].unique-TRAITS[b.t].unique || b.tier-a.tier || b.n-a.n || a.t.localeCompare(b.t));
-    const traitsHTML = traitList.map(({t,n,tier})=>{
-      const bp=TRAITS[t].bp;
-      const bpStr = TRAITS[t].unique ? "unique" : bp.map(b=>n>=b?`<b>${b}</b>`:b).join("/");
-      const cls = (tier ? "on "+tierClass(t,tier) : "off") + (S.req[t] ? " req" : "");
-      return `<span class="tc ${cls}${t==="Jazz"?" jazz":""}"><span class="cnt">${n}</span>${t} <span class="bp">${bpStr}</span></span>`;
-    }).join("");
-    const wastedTxt = Object.entries(ev.wasted).map(([t,n])=>`${n} ${t}`).join(", ");
-    div.innerHTML=`<div class="comp-top">
-        <span class="rank">${String.fromCharCode(65+idx)}</span>
-        <div class="stat"><b>${ev.nonUnique}</b><span>active traits${ev.active>ev.nonUnique?` (+${ev.active-ev.nonUnique} unique)`:""}</span></div>
-        <div class="stat"><b>${ev.cost}</b><span>total cost</span></div>
-        ${hitHTML(c.ids, play)}
-        <div class="playread g${play.grade}" title="${play.notes.length?play.notes.join(' · '):'Carry and tank fit this playstyle'}"><b>${play.grade}</b><div class="stat"><b>${PLAY_LABEL[play.style]}</b><span>board strength ${Math.round(play.score)}/100</span></div></div>
-        ${jazzHTML}
-        <div class="comp-actions"><button class="btn" data-a="lock" type="button">Lock these units</button><button class="btn primary" data-a="code" type="button" title="Paste into the in-game Team Planner">Copy team code</button><button class="btn" data-a="copy" type="button" title="Units, traits and items as text">Copy text</button></div>
-      </div>
-      <div class="units">${unitsHTML}</div>
-      ${itemsHTML}
-      ${craftHTML(ev, holders)}
-      ${ladderHTML(ev)}
-      <div class="traits">${traitsHTML}</div>
-      ${Object.keys(S.req).filter(t=>!tierOf(t, ev.counts[t]||0)).length?`<p class="note warn">Could not activate: ${Object.keys(S.req).filter(t=>!tierOf(t, ev.counts[t]||0)).join(", ")}</p>`:""}
-      ${play.notes.length?`<p class="note warn">${play.notes.join(" · ")}</p>`:""}
-      ${wastedTxt?`<p class="note">No unit can hold: ${wastedTxt} emblem. Swap in a unit without that trait.</p>`:""}
-      ${ev.jazzTier?`<p class="note"><b>Jazz ${[2,3,4][ev.jazzTier-1]}</b> counts ${ev.nonUnique} active non-unique traits, Jazz included.</p>`:""}`;
-    div.querySelector('[data-a="lock"]').onclick=()=>{ for(const u of ev.team) S.pin[u.id]="lock"; save(); setPoolOpen(true); renderPool(); document.getElementById("poolTitle").scrollIntoView({behavior:"smooth"}); };
-    div.querySelector('[data-a="code"]').onclick=(e)=>{
-      const tc = teamCode(ev.team);
-      copyText(tc.code, e.target, "Copy team code");
-      if (tc.dropped) e.target.title = `Team Planner holds 10 champions; ${tc.dropped} lowest-cost left out.`;
-    };
-    div.querySelector('[data-a="copy"]').onclick=(e)=>{
-      copyText(compText(String.fromCharCode(65+idx), ev, sorted, holders, traitList, plan) + String.fromCharCode(10) + "Team code: " + teamCode(ev.team).code, e.target, "Copy text");
-    };
-    wrap.appendChild(div);
-  });
+  shownComps = res.picked.map((c,idx)=>compData(c, idx));
+  for (const d of shownComps) wrap.appendChild(compRow(d));
   el.innerHTML=""; el.appendChild(wrap);
 }
 

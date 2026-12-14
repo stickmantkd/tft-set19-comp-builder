@@ -16,6 +16,7 @@ Nothing updates these files automatically. After every meaningful change, in the
 
 - update [STATUS.md](STATUS.md): any line that changed, plus its "Last updated" date and "Recent changes";
 - add a line to [HISTORY.md](HISTORY.md);
+- for anything a player would notice, add a plain-language line under today's date in the README's **Patch notes** (newest first; skip doc-only and internal changes);
 - update the site's How to use dialog (`#help` in `index.html`) when a control is added, removed or changes meaning; README only points to it;
 - edit this file only when something core changes: architecture, engine, workflow rules, gotchas.
 
@@ -28,7 +29,7 @@ Nothing updates these files automatically. After every meaningful change, in the
 ## Git workflow
 
 - Commit and push only when the user asks. End commit messages with the Co-Authored-By line.
-- GitHub Pages serves from `main` / root, so a push to `main` is a deploy. Pages is case-sensitive, Windows is not: keep file names and code references in the same case.
+- GitHub Pages serves from `main` / root, so a push to `main` is a deploy. Pages lets browsers cache files for 10 minutes, so `index.html` loads CSS/JS with `?v=<version>`: **bump that version on every push that changes CSS or JS**, or visitors get the new HTML with old scripts (this broke the How to use button once). Pages is case-sensitive, Windows is not: keep file names and code references in the same case.
 - `history/sessions/raw/` is git-ignored (private transcripts with the user's email). Never commit or publish it; the readable log has the email redacted.
 - Refresh the readable session log with (raw transcripts live in `C:\Users\Advice\.claude\projects\D--prang-claude-misc\`):
 
@@ -47,7 +48,7 @@ Classic `<script>` tags, **not ES modules** (so file:// works). Load order matte
 | `js/data.js` | All game data: `RAW` unit list (name, cost, traits, unlockable flag), `ORIGINS`/`CLASSES` breakpoints, `UNIQUES`, `JAZZ_VALUES`, `UNLOCK_HOW`, `COLLAB_GROUPS`, `BUILDS_RAW` (items per unit + role), `ROLE_DEFAULTS`, `PLANNER_ID` (team code ids), `COMPONENT_ICON`, `EMBLEM_RECIPES`, `SLOT_ITEM`, `EMBLEM_TRAITS`, `EMBLEM_ICON_EXT`, `SHOP_ODDS`, `UNIQUE_BY_COST`, `LADDER`. Builds derived objects `TRAITS`, `UNITS`, `BUILDS`, `CONFLICT` (Akali forms). |
 | `js/art.js` | Image helpers: `artSlug` (& becomes "-and-"), `iconHTML`, `itemIcon`, `emblemIcon`, `monogram` fallback. |
 | `js/engine.js` | State `S` + `DEFAULTS` + `save()` (localStorage key `tft19-builder`, wrapped in try/catch), eligibility, scoring, search, item plan, odds, ladder. |
-| `js/ui.js` | Rendering and event handlers for every control and the result cards; copy (team code + text); reset with undo; How to use dialog (`#help`, native `<dialog>`). |
+| `js/ui.js` | Rendering and event handlers for every control; results as compact rows (`compRow`) with a detail popup (`compCard` in `#compDlg`), both built from `compData`; copy (team code + text); reset with undo; How to use dialog (`#help`). Both popups are native `<dialog>`s sharing the `.help` frame. |
 | `art/` | Local images: `champions/` (webp, Set 19 skins from tft.ninja), `items/` (Data Dragon), `components/` (CamelCase names), `traits/` (svg), `emblems/` (Hyperpop is webp, Prodigy falls back to its trait svg). |
 | `history/` | Session log export script and readable logs; `raw/` is private and ignored. |
 

@@ -21,7 +21,8 @@ The living part of the project notes: update it after every meaningful change (s
 ## Features
 
 - Filters: level 6–10 and 0–3 extra team slots; spare Spatula / Frying Pan (crafted into emblems); Jazz Exclude / Best / 2 / 3 / 4; Smeech Auto / Include / Exclude; Collab group and 3 / 5 target; playstyle and 5-step Priority; Goal Wide / Balanced / Deep; Trait Ladder augment; highest unit cost; Realistic shop odds (on by default); must-include traits (Origins and Classes); emblems held; unlockable units All / Mine / None.
-- Each comp card: units, item builds, emblem holders and crafting, Jazz bonus, playstyle, Easy / OK / Hard to hit, Trait Ladder step, active traits; Copy (Team Planner code), Copy text, Lock these units.
+- Comp list: compact rows with units, active traits, total cost, playstyle, Copy team code and Copy text. Clicking a row opens the full card in a popup (arrows / ← → move between comps).
+- Full card: units, item builds, emblem holders and crafting, Jazz bonus, playstyle, Easy / OK / Hard to hit, Trait Ladder step, active traits; Copy (Team Planner code), Copy text, Lock these units.
 - Header: How to use (help dialog), Reset filters (with undo), Build comps. Collapsible champion pool with lock / ban.
 
 ## User preferences
@@ -32,11 +33,15 @@ The living part of the project notes: update it after every meaningful change (s
 - Origins and Classes shown separately.
 - How-to-use guidance lives on the site (help dialog), not in the README.
 - Docs split: core notes in CLAUDE.md, living state here.
+- Results list stays minimal (units, traits, cost, type, copy buttons); everything else goes in the popup card.
 
 ## Recent changes
 
 Newest first; full list in [HISTORY.md](HISTORY.md).
 
+- Comp list is now compact rows; full details open in a popup card. Asset version `20261214c`.
+- README now has player-facing Patch notes by date.
+- Fixed stale cache on the live site: CSS/JS links carry `?v=`.
 - Split project notes into core (CLAUDE.md) and living status (this file).
 - How to use moved from the README into the site as a help dialog; README links to the live site.
 - Pushed to GitHub and turned on GitHub Pages.

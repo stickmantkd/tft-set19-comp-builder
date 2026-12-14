@@ -48,3 +48,6 @@ What was built, in order, with the user's request behind each change. The whole 
 - Git history rebuilt from the session (one commit per change, original dates) and pushed to GitHub.
 - **How to use** button in the header opens a help window (moved from the README); README links to the live site.
 - Project notes split: core in CLAUDE.md, living state in STATUS.md (imported by CLAUDE.md); GitHub and Pages info added.
+- CSS/JS links get a `?v=` version so browsers fetch fresh files after each deploy (fixes How to use not working on the live site).
+- README gets a player-facing **Patch notes** section, newest first.
+- Results became compact rows (units, traits, cost, type, copy buttons); the full card opens in a popup with previous/next.

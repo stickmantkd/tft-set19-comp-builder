@@ -14,6 +14,42 @@ Open the [live site](https://stickmantkd.github.io/tft-set19-comp-builder/) and 
 
 To use it offline, download this repository and open `index.html` in any browser. There's nothing to install.
 
+## Patch notes
+
+Newest first. The full developer change log is in [HISTORY.md](HISTORY.md).
+
+### Dec 14, 2026
+- **Compact comp list**: each comp is one row with its units, active traits, cost, playstyle and copy buttons. Click a row for the full card with items, emblems, Jazz bonus and more.
+- **How to use** button: a guide to every option, right on the site.
+- **Trait Ladder mode**: plans boards around the Trait Ladder augment's reward steps and shows how close each comp is to the next one.
+- **Realistic shop odds** (on by default): avoids units that are hard to find at your level. Each comp shows whether it's Easy, OK or Hard to hit.
+- **Extra team slots** now go from 0 to 3 instead of a single +1.
+- **Reset filters** button, with 6 seconds to undo.
+- **Smeech** now has its own Auto / Include / Exclude setting, separate from the unlockable units list.
+
+### Dec 10, 2026
+- Updated for the **Dec 8 patch**: Nasus, Renata Glasc, Galio and Syndra are normal shop units now.
+- Item builds updated from games played after the patch.
+
+### Dec 6, 2026
+- **Must include traits**: tick traits every comp must turn on, split into Origins and Classes.
+- Emblems now show their real item icons.
+
+### Dec 5, 2026
+- **Spare Spatula and Frying Pan**: the builder crafts them into the emblem that makes the best board and shows the recipe.
+- **Playability**: comps now weigh carry and tank cost, with Reroll / Fast 8 / Fast 9 playstyles and a 5-step Priority.
+- **Copy** gives an in-game Team Planner code.
+- **Smeech** option, and Set 19 skin art for every champion.
+- Unlockable units: All / Mine only / None, with search.
+- New one-page layout with filters on top and a collapsible champion pool.
+
+### Dec 4, 2026
+- **Collab** group picker and Collab 3 / 5 target.
+- Option for unlockable units.
+
+### Dec 2, 2026
+- First release: comp builder with Jazz and emblem options, champion icons and item recommendations.
+
 ## Host it on GitHub Pages
 
 1. Upload the contents of this folder to a public repository, with `index.html` at the top level.

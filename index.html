@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/styles.css?v=20261214c">
 </head>
 <body>
 <div class="app">
@@ -125,6 +125,18 @@
   </main>
 </div>
 
+<dialog class="help cdlg" id="compDlg" aria-labelledby="compDlgTitle">
+  <div class="help-head">
+    <h2 id="compDlgTitle">Comp</h2>
+    <div class="cdlg-nav">
+      <button class="help-x" id="compDlgPrev" type="button" aria-label="Previous comp"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="help-x" id="compDlgNext" type="button" aria-label="Next comp"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="help-x" id="compDlgClose" type="button" aria-label="Close"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+  <div class="help-body cdlg-body" id="compDlgBody"></div>
+</dialog>
+
 <dialog class="help" id="help" aria-labelledby="helpTitle">
   <div class="help-head">
     <h2 id="helpTitle">How to use</h2>
@@ -152,7 +164,14 @@
       <dt>Unlockable units</dt><dd>All, None, or Mine only. Click units to build your own list; it is remembered.</dd>
     </dl>
 
-    <h3>Each comp card</h3>
+    <h3>The comp list</h3>
+    <ul class="dots">
+      <li>Each row shows the units, the active traits, the total cost and the playstyle, with <b>Copy team code</b> and <b>Copy text</b> buttons.</li>
+      <li>A small brass dot on a unit means it holds an emblem.</li>
+      <li>Click a row to open its full card. Use the arrows or the ← → keys to move between comps.</li>
+    </ul>
+
+    <h3>The full card</h3>
     <ul class="dots">
       <li>Units sorted by cost, with recommended items for the carries and tank.</li>
       <li>Where to put emblems, and what to craft from your spares.</li>
@@ -170,9 +189,9 @@
   </div>
 </dialog>
 
-<script src="js/data.js"></script>
-<script src="js/art.js"></script>
-<script src="js/engine.js"></script>
-<script src="js/ui.js"></script>
+<script src="js/data.js?v=20261214c"></script>
+<script src="js/art.js?v=20261214c"></script>
+<script src="js/engine.js?v=20261214c"></script>
+<script src="js/ui.js?v=20261214c"></script>
 </body>
 </html>
