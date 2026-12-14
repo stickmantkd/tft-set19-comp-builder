@@ -19,6 +19,8 @@ To use it offline, download this repository and open `index.html` in any browser
 Newest first. The full developer change log is in [HISTORY.md](HISTORY.md).
 
 ### Dec 14, 2026
+- The Jazz trait now stands out in brass and comes first in each comp's trait list.
+- Fixed the page scrolling sideways on wide screens; hover names near the right edge now open to the left.
 - **Compact comp list**: each comp is one row with its units, active traits, cost, playstyle and copy buttons. Click a row for the full card with items, emblems, Jazz bonus and more.
 - **How to use** button: a guide to every option, right on the site.
 - **Trait Ladder mode**: plans boards around the Trait Ladder augment's reward steps and shows how close each comp is to the next one.

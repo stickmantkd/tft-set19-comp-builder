@@ -39,7 +39,8 @@ The living part of the project notes: update it after every meaningful change (s
 
 Newest first; full list in [HISTORY.md](HISTORY.md).
 
-- Comp list is now compact rows; full details open in a popup card. Asset version `20261214c`.
+- Fixed sideways scrolling on wide screens (edge tooltips open inward). Asset version `20261214d`.
+- Comp list is now compact rows; full details open in a popup card.
 - README now has player-facing Patch notes by date.
 - Fixed stale cache on the live site: CSS/JS links carry `?v=`.
 - Split project notes into core (CLAUDE.md) and living status (this file).

@@ -78,5 +78,6 @@ Classic `<script>` tags, **not ES modules** (so file:// works). Load order matte
 
 - When writing JS through a Python heredoc, `"\\n"` turned into real newlines inside JS strings twice. Use `String.fromCharCode(10)` or edit with the Edit tool, then `node --check`.
 - localStorage can throw (blocked storage): keep it in try/catch.
+- Hidden CSS `::after` tooltips still widen the page. `html` has `overflow-x:clip`, and `placeTip` in ui.js adds `tip-l` / `tip-r` so `.ul` `.rq` `.eb` tooltips near the window edge open inward. Give any new tooltip tile the same treatment.
 - `S.emblems` is filtered to `EMBLEM_TRAITS` on load; old saved `crown` maps to `extra: 1`. Add a migration whenever a state key changes meaning.
 - Game data goes stale with each patch: re-check unlocks, items, odds and ladder rewards against the sources listed in [STATUS.md](STATUS.md).

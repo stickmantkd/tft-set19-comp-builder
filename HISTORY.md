@@ -51,3 +51,6 @@ What was built, in order, with the user's request behind each change. The whole 
 - CSS/JS links get a `?v=` version so browsers fetch fresh files after each deploy (fixes How to use not working on the live site).
 - README gets a player-facing **Patch notes** section, newest first.
 - Results became compact rows (units, traits, cost, type, copy buttons); the full card opens in a popup with previous/next.
+- Fixed sideways page scroll caused by hidden edge tooltips: html overflow-x clip, tooltips near the edge open inward.
+- Comp rows spaced out: more room between unit icons, trait chips and the two lines.
+- Jazz trait highlighted in brass and listed first in comp rows and the detail card.

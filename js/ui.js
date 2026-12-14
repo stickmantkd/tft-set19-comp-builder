@@ -365,7 +365,7 @@ function compRow(d){
   const {ev, play, sorted, traitList, letter} = d;
   const row=document.createElement("article"); row.className="crow"; row.style.animationDelay=(d.idx*40)+"ms";
   const unitsHTML = sorted.map(u=>`<span class="cu${u.cost===7?" c7":""}" style="--cc:var(--c${u.cost===7?5:u.cost})" title="${u.name} (${u.cost})${d.holders[u.id]?` + ${d.holders[u.id].join(", ")} emblem`:""}">${iconHTML(u,"ico")}${d.holders[u.id]?`<i class="cu-emb" aria-hidden="true"></i>`:""}</span>`).join("");
-  const on = traitList.filter(x=>x.tier && !TRAITS[x.t].unique);
+  const on = traitList.filter(x=>x.tier && !TRAITS[x.t].unique).sort((a,b)=>(b.t==="Jazz")-(a.t==="Jazz")); // Jazz first
   const uniq = traitList.filter(x=>x.tier && TRAITS[x.t].unique).length;
   const traitsHTML = on.map(({t,n,tier})=>`<span class="ct ${tierClass(t,tier)}${t==="Jazz"?" jazz":""}${S.req[t]?" req":""}" title="${t} ${n} (${TRAITS[t].bp.join("/")})"><img src="art/traits/${artSlug(t)}.svg" alt="" width="16" height="16"><b>${n}</b><span class="sr">${t}</span></span>`).join("")
     + (uniq?`<span class="ct-more" title="Unique traits (one champion each)">+${uniq} unique</span>`:"");
@@ -507,3 +507,15 @@ applyCollab(); renderCollab(); renderControls(); refresh(); setPoolOpen(S.poolOp
   document.getElementById("helpClose").onclick = ()=> dlg.close();
   dlg.addEventListener("click", e=>{ if (e.target===dlg) dlg.close(); }); // click on the backdrop
 }
+
+/* ---------- EDGE-AWARE TOOLTIPS ---------- */
+/* Icon tooltips are centred above their tile; near the window edge they open inward instead. */
+function placeTip(e){
+  const t = e.target.closest && e.target.closest(".ul,.rq,.eb");
+  if (!t) return;
+  const r = t.getBoundingClientRect(), W = document.documentElement.clientWidth, half = 130;
+  t.classList.toggle("tip-l", r.left + r.width/2 + half > W);
+  t.classList.toggle("tip-r", r.left + r.width/2 - half < 0);
+}
+document.addEventListener("pointerover", placeTip);
+document.addEventListener("focusin", placeTip);
