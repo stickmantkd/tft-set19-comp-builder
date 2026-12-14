@@ -1,7 +1,9 @@
-/* UI: controls, pool, Collab picker, unlock list, results rendering, copy. */
+/* UI shared by both pages (index.html Comp Builder, ladder.html Trait Ladder): controls, pool, Collab picker,
+   unlock list, results rendering, copy. Controls missing from a page are skipped. */
+const setText = (id, txt)=>{ const el=document.getElementById(id); if (el) el.textContent = txt; };
 /* ---------- CONTROLS ---------- */
 function seg(id, options, key, onChange){
-  const el = document.getElementById(id); el.innerHTML="";
+  const el = document.getElementById(id); if (!el) return; el.innerHTML="";
   for (const [val,label] of options){
     const b = document.createElement("button"); b.type="button"; b.textContent=label;
     b.setAttribute("aria-pressed", String(String(S[key])===String(val)));
@@ -34,6 +36,12 @@ const FOCUS_HINTS = {
   leanplay:"Board strength first; still takes extra traits when the carry and tank stay strong.",
   play:"Strong carry and tank first; traits only break ties."
 };
+const LADDER_TARGET_HINTS = {
+  max:"Reaches the highest step it can with your board, emblems, spares and slots.",
+  "9":"Plans every comp to reach step 9 (random 5-cost, 10 gold, Lucky Item Chest), then goes as high as it can.",
+  "13":"Plans every comp to reach step 13. Usually needs level 10, emblems, spares or extra slots.",
+  "14":"Plans every comp to reach the top step, 14. Needs a big board plus emblems or extra slots."
+};
 const GOAL_HINTS = {
   wide:"Most active traits. Best when Jazz is on, since each active trait adds to the Jazz bonus.",
   balanced:"Many traits, but higher breakpoints are worth more.",
@@ -47,16 +55,17 @@ function renderControls(){
   seg("play", [["auto","Auto"],["reroll","Reroll"],["fast8","Fast 8"],["fast9","Fast 9"]], "play", refresh);
   seg("focus", [["traits","Traits"],["leantraits","Lean traits"],["balanced","Balanced"],["leanplay","Lean board"],["play","Strong board"]], "focus", refresh);
   seg("goal", [["wide","Wide"],["balanced","Balanced"],["deep","Deep"]], "goal", refresh);
+  seg("ladderTarget", [["max","Highest"],["9","Step 9"],["13","Step 13"],["14","Step 14"]], "ladderTarget", ()=>{ refresh(); if (typeof renderTrack==="function") renderTrack(); });
   seg("maxcost", [[3,"≤3"],[4,"≤4"],[5,"≤5"],[7,"7"]], "maxcost", refresh);
   renderSlots();
-  document.getElementById("ladder").checked = !!S.ladder;
   document.getElementById("odds").checked = S.odds!==false;
   seg("unlockMode", [["all","All"],["mine","Mine only"],["none","None"]], "unlockMode", refresh);
 }
 function refresh(){
   renderSpares(); renderReq();
-  document.getElementById("jazzHint").textContent = JAZZ_HINTS[S.jazz];
-  document.getElementById("goalHint").textContent = GOAL_HINTS[S.goal];
+  setText("jazzHint", JAZZ_HINTS[S.jazz]);
+  setText("goalHint", GOAL_HINTS[S.goal]);
+  setText("ladderTargetHint", LADDER_TARGET_HINTS[S.ladderTarget]);
   document.getElementById("playHint").textContent = PLAY_HINTS[S.play];
   document.getElementById("focusHint").textContent = FOCUS_HINTS[S.focus];
   document.getElementById("smeechHint").textContent = SMEECH_HINTS[S.smeech];
@@ -147,7 +156,7 @@ function renderReq(){
   row.innerHTML = `<span class="rq-head">${title}</span>`;
   el.appendChild(row);
   for (const t of names){
-    const on = !!S.req[t], dis = t==="Jazz" && S.jazz==="off";
+    const on = !!S.req[t], dis = t==="Jazz" && JZ()==="off";
     const lab = document.createElement("label"); lab.className = "rq"+(on?" on":"")+(dis?" dis":"");
     lab.dataset.tip = dis ? `${t} (Jazz is excluded above)` : `${t}${on?" · required":""}
 Needs at least ${TRAITS[t].bp[0]}`;
@@ -168,7 +177,7 @@ function renderEmblems(){
     const row = document.createElement("div"); row.className = "rq-row";
     row.innerHTML = `<span class="rq-head">${title}</span>`;
     for (const t of names){
-      const n = S.emblems[t]||0, dis = t==="Jazz" && S.jazz==="off";
+      const n = S.emblems[t]||0, dis = t==="Jazz" && JZ()==="off";
       const tile = document.createElement("span");
       tile.className = "eb"+(n&&!dis?" on":"")+(dis?" dis":"");
       tile.dataset.tip = dis ? `${t} Emblem (Jazz is excluded above)` : `${t} Emblem${n?` · ${n} owned`:""}
@@ -269,11 +278,10 @@ function teamCode(team){
   while (slots.length<10) slots.push("000");
   return {code:"02"+slots.join("")+"TFTSet19", dropped: Math.max(0, ids.length-10)};
 }
-document.getElementById("ladder").onchange = e=>{ S.ladder = e.target.checked; if (S.ladder) S.goal = "wide"; save(); renderControls(); refresh(); };
 document.getElementById("odds").onchange = e=>{ S.odds = e.target.checked; save(); refresh(); };
 /* Trait Ladder line for one comp: step reached, next reward, and the cheapest way to close a small gap */
 function ladderHTML(ev){
-  if (!S.ladder) return "";
+  if (!LADDER_PAGE) return "";
   const L = ladderOf(ev.nonUnique);
   const now = L.reached ? `<b>Step ${L.reached.at}</b> reached (${L.reached.reward})` : "No step yet";
   let next = "";
@@ -293,6 +301,11 @@ function ladderHTML(ev){
   } else next = " · top of the ladder";
   return `<div class="ladder"><span class="craft-lbl">Ladder</span><span>${now}${next}</span></div>`;
 }
+/* ladder page: step reached and distance to the next reward, as a row stat */
+function ladderStat(ev){
+  const L = ladderOf(ev.nonUnique);
+  return `<span class="stat lstat" title="${L.reached?`Step ${L.reached.at}: ${L.reached.reward}`:"No step yet"}${L.next?` · next at ${L.next.at}: ${L.next.reward}`:""}"><b>${L.reached?`Step ${L.reached.at}`:"—"}</b><span>${L.next?`${L.short} short of ${L.next.at}`:"top step"}</span></span>`;
+}
 function hitHTML(ids, play){
   if (S.odds===false) return "";
   const h = hitInfo(ids, play), u = UNITS[h.worst];
@@ -302,8 +315,8 @@ function hitHTML(ids, play){
 function compText(letter, ev, sorted, holders, traitList, plan){
   const L = [];
   let head = `TFT Set 19 comp ${letter} · Level ${S.level}${S.extra?` (+${S.extra} slot${S.extra>1?"s":""})`:""} · ${ev.nonUnique} active traits · ${ev.cost} total cost`;
-  if (ev.jazzTier){ const [hp,da]=JAZZ_VALUES[ev.jazzTier-1]; head += ` · Jazz ${[2,3,4][ev.jazzTier-1]}: +${fmt(ev.nonUnique*hp)}% HP, +${fmt(ev.nonUnique*da)}% Dmg Amp`; }
-  if (S.ladder){ const Ld = ladderOf(ev.nonUnique); head += ` · Trait Ladder step ${Ld.reached?Ld.reached.at:0}${Ld.next?`, next at ${Ld.next.at}`:""}`; }
+  if (ev.jazzTier && !LADDER_PAGE){ const [hp,da]=JAZZ_VALUES[ev.jazzTier-1]; head += ` · Jazz ${[2,3,4][ev.jazzTier-1]}: +${fmt(ev.nonUnique*hp)}% HP, +${fmt(ev.nonUnique*da)}% Dmg Amp`; }
+  if (LADDER_PAGE){ const Ld = ladderOf(ev.nonUnique); head += ` · Trait Ladder step ${Ld.reached?Ld.reached.at:0}${Ld.next?`, next at ${Ld.next.at}`:""}`; }
   L.push(head, "");
   L.push("Units: " + sorted.map(u=>`${u.name} (${u.cost})`).join(", "));
   const emb = sorted.filter(u=>holders[u.id]).map(u=>`${holders[u.id].join(" + ")} emblem on ${u.name}`);
@@ -365,9 +378,9 @@ function compRow(d){
   const {ev, play, sorted, traitList, letter} = d;
   const row=document.createElement("article"); row.className="crow"; row.style.animationDelay=(d.idx*40)+"ms";
   const unitsHTML = sorted.map(u=>`<span class="cu${u.cost===7?" c7":""}" style="--cc:var(--c${u.cost===7?5:u.cost})" title="${u.name} (${u.cost})${d.holders[u.id]?` + ${d.holders[u.id].join(", ")} emblem`:""}">${iconHTML(u,"ico")}${d.holders[u.id]?`<i class="cu-emb" aria-hidden="true"></i>`:""}</span>`).join("");
-  const on = traitList.filter(x=>x.tier && !TRAITS[x.t].unique).sort((a,b)=>(b.t==="Jazz")-(a.t==="Jazz")); // Jazz first
+  const on = traitList.filter(x=>x.tier && !TRAITS[x.t].unique).sort((a,b)=>LADDER_PAGE ? 0 : (b.t==="Jazz")-(a.t==="Jazz")); // Jazz first on the Comp Builder
   const uniq = traitList.filter(x=>x.tier && TRAITS[x.t].unique).length;
-  const traitsHTML = on.map(({t,n,tier})=>`<span class="ct ${tierClass(t,tier)}${t==="Jazz"?" jazz":""}${S.req[t]?" req":""}" title="${t} ${n} (${TRAITS[t].bp.join("/")})"><img src="art/traits/${artSlug(t)}.svg" alt="" width="16" height="16"><b>${n}</b><span class="sr">${t}</span></span>`).join("")
+  const traitsHTML = on.map(({t,n,tier})=>`<span class="ct ${tierClass(t,tier)}${t==="Jazz"&&!LADDER_PAGE?" jazz":""}${S.req[t]?" req":""}" title="${t} ${n} (${TRAITS[t].bp.join("/")})"><img src="art/traits/${artSlug(t)}.svg" alt="" width="16" height="16"><b>${n}</b><span class="sr">${t}</span></span>`).join("")
     + (uniq?`<span class="ct-more" title="Unique traits (one champion each)">+${uniq} unique</span>`:"");
   row.innerHTML = `<button class="crow-open" type="button" aria-haspopup="dialog" aria-label="Comp ${letter}: open details">
       <span class="rank">${letter}</span>
@@ -375,6 +388,7 @@ function compRow(d){
       <span class="crow-stats">
         <span class="stat"><b>${ev.nonUnique}</b><span>traits</span></span>
         <span class="stat"><b>${ev.cost}</b><span>cost</span></span>
+        ${LADDER_PAGE ? ladderStat(ev) : ""}
         <span class="stat"><b>${PLAY_LABEL[play.style]}</b><span>type</span></span>
       </span>
     </button>
@@ -394,7 +408,7 @@ function compCard(d){
     </div>`).join("")}</div>` : "";
   const div=document.createElement("article"); div.className="comp";
   let jazzHTML="";
-  if (ev.jazzTier){
+  if (ev.jazzTier && !LADDER_PAGE){
     const [hp,da]=JAZZ_VALUES[ev.jazzTier-1];
     jazzHTML=`<div class="jazzread" title="Jazz ${[2,3,4][ev.jazzTier-1]}: ${hp}% HP and ${da}% Damage Amp per active non-unique trait">
       <div class="stat"><b>+${fmt(ev.nonUnique*hp)}%</b><span>team Health</span></div>
@@ -409,7 +423,7 @@ function compCard(d){
     const bp=TRAITS[t].bp;
     const bpStr = TRAITS[t].unique ? "unique" : bp.map(b=>n>=b?`<b>${b}</b>`:b).join("/");
     const cls = (tier ? "on "+tierClass(t,tier) : "off") + (S.req[t] ? " req" : "");
-    return `<span class="tc ${cls}${t==="Jazz"?" jazz":""}"><span class="cnt">${n}</span>${t} <span class="bp">${bpStr}</span></span>`;
+    return `<span class="tc ${cls}${t==="Jazz"&&!LADDER_PAGE?" jazz":""}"><span class="cnt">${n}</span>${t} <span class="bp">${bpStr}</span></span>`;
   }).join("");
   const wastedTxt = Object.entries(ev.wasted).map(([t,n])=>`${n} ${t}`).join(", ");
   const missed = Object.keys(S.req).filter(t=>!tierOf(t, ev.counts[t]||0));
@@ -427,9 +441,10 @@ function compCard(d){
     ${ladderHTML(ev)}
     <div class="traits">${traitsHTML}</div>
     ${missed.length?`<p class="note warn">Could not activate: ${missed.join(", ")}</p>`:""}
+    ${LADDER_PAGE && ladderTarget() && ev.nonUnique < ladderTarget()?`<p class="note warn">Could not reach step ${ladderTarget()}: ${ladderTarget()-ev.nonUnique} trait${ladderTarget()-ev.nonUnique>1?"s":""} short. Add emblems, spares or an extra slot, or raise the level.</p>`:""}
     ${play.notes.length?`<p class="note warn">${play.notes.join(" · ")}</p>`:""}
     ${wastedTxt?`<p class="note">No unit can hold: ${wastedTxt} emblem. Swap in a unit without that trait.</p>`:""}
-    ${ev.jazzTier?`<p class="note"><b>Jazz ${[2,3,4][ev.jazzTier-1]}</b> counts ${ev.nonUnique} active non-unique traits, Jazz included.</p>`:""}`;
+    ${ev.jazzTier&&!LADDER_PAGE?`<p class="note"><b>Jazz ${[2,3,4][ev.jazzTier-1]}</b> counts ${ev.nonUnique} active non-unique traits, Jazz included.</p>`:""}`;
   div.querySelector('[data-a="lock"]').onclick=()=>{ for(const u of ev.team) S.pin[u.id]="lock"; save(); document.getElementById("compDlg").close(); setPoolOpen(true); renderPool(); document.getElementById("poolTitle").scrollIntoView({behavior:"smooth"}); };
   bindCopy(div, d);
   return div;
@@ -463,12 +478,13 @@ function renderResults(res){
   shownComps = [];
   if (res.error){ el.innerHTML=`<div class="err">${res.error}</div>`; return; }
   if (!res.picked.length){ el.innerHTML=`<div class="empty">No comps found. Try loosening the settings.</div>`; return; }
-  const jazzLabel = {off:"no Jazz",any:"best Jazz","2":"Jazz 2","3":"Jazz 3","4":"Jazz 4"}[S.jazz];
+  const jazzLabel = LADDER_PAGE ? (ladderTarget() ? `target step ${ladderTarget()}` : "highest ladder step") : {off:"no Jazz",any:"best Jazz","2":"Jazz 2","3":"Jazz 3","4":"Jazz 4"}[S.jazz];
   document.getElementById("resMeta").textContent=`Level ${S.level}${S.extra?` +${S.extra}`:""} · ${res.N} units · ${PLAY_LABEL[playStyle()]} · ${jazzLabel} · ${res.explored} distinct boards explored · click a comp for details`;
   const wrap=document.createElement("div"); wrap.className="comps";
   shownComps = res.picked.map((c,idx)=>compData(c, idx));
   for (const d of shownComps) wrap.appendChild(compRow(d));
   el.innerHTML=""; el.appendChild(wrap);
+  if (typeof renderTrack==="function") renderTrack();
 }
 
 document.getElementById("go").onclick=()=>{

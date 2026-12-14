@@ -54,3 +54,4 @@ What was built, in order, with the user's request behind each change. The whole 
 - Fixed sideways page scroll caused by hidden edge tooltips: html overflow-x clip, tooltips near the edge open inward.
 - Comp rows spaced out: more room between unit icons, trait chips and the two lines.
 - Jazz trait highlighted in brass and listed first in comp rows and the detail card.
+- Trait Ladder moved to its own page (ladder.html): ladder target, reward track, step stats in rows; main page drops the ladder checkbox and links to it. Settings shared; Jazz ignored on the ladder page.

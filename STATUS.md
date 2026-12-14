@@ -7,7 +7,7 @@ The living part of the project notes: update it after every meaningful change (s
 ## Where it lives
 
 - Repository: https://github.com/stickmantkd/tft-set19-comp-builder (public, branch `main`, remote `origin`). GitHub account `stickmantkd`; `gh` is logged in.
-- Live site: https://stickmantkd.github.io/tft-set19-comp-builder/ (GitHub Pages from `main` / root; redeploys about 1–2 minutes after a push).
+- Live site: https://stickmantkd.github.io/tft-set19-comp-builder/ and the Trait Ladder page at `…/ladder.html` (GitHub Pages from `main` / root; redeploys about 1–2 minutes after a push).
 - Git history: rebuilt from the build session, one commit per request with its original date and the request quoted.
 
 ## Game data
@@ -20,10 +20,11 @@ The living part of the project notes: update it after every meaningful change (s
 
 ## Features
 
-- Filters: level 6–10 and 0–3 extra team slots; spare Spatula / Frying Pan (crafted into emblems); Jazz Exclude / Best / 2 / 3 / 4; Smeech Auto / Include / Exclude; Collab group and 3 / 5 target; playstyle and 5-step Priority; Goal Wide / Balanced / Deep; Trait Ladder augment; highest unit cost; Realistic shop odds (on by default); must-include traits (Origins and Classes); emblems held; unlockable units All / Mine / None.
+- Filters: level 6–10 and 0–3 extra team slots; spare Spatula / Frying Pan (crafted into emblems); Jazz Exclude / Best / 2 / 3 / 4; Smeech Auto / Include / Exclude; Collab group and 3 / 5 target; playstyle and 5-step Priority; Goal Wide / Balanced / Deep; highest unit cost; Realistic shop odds (on by default); must-include traits (Origins and Classes); emblems held; unlockable units All / Mine / None.
 - Comp list: compact rows with units, active traits, total cost, playstyle, Copy team code and Copy text. Clicking a row opens the full card in a popup (arrows / ← → move between comps).
-- Full card: units, item builds, emblem holders and crafting, Jazz bonus, playstyle, Easy / OK / Hard to hit, Trait Ladder step, active traits; Copy (Team Planner code), Copy text, Lock these units.
-- Header: How to use (help dialog), Reset filters (with undo), Build comps. Collapsible champion pool with lock / ban.
+- Full card: units, item builds, emblem holders and crafting, Jazz bonus, playstyle, Easy / OK / Hard to hit, active traits; Copy (Team Planner code), Copy text, Lock these units.
+- Header: page switch (Comp Builder | Trait Ladder), How to use (help dialog), Reset filters (with undo), Build comps. Collapsible champion pool with lock / ban.
+- Trait Ladder page (`ladder.html`): same filters minus Jazz and Goal, plus Ladder target (Highest / 9 / 13 / 14); reward track for steps 2–14 lit up for the best comp; rows show the step reached and how far to the next; the popup card shows the ladder plan. Settings are shared with the Comp Builder.
 
 ## User preferences
 
@@ -39,7 +40,8 @@ The living part of the project notes: update it after every meaningful change (s
 
 Newest first; full list in [HISTORY.md](HISTORY.md).
 
-- Fixed sideways scrolling on wide screens (edge tooltips open inward). Asset version `20261214d`.
+- Trait Ladder moved to its own page, `ladder.html`. Asset version `20261214e`.
+- Fixed sideways scrolling on wide screens (edge tooltips open inward).
 - Comp list is now compact rows; full details open in a popup card.
 - README now has player-facing Patch notes by date.
 - Fixed stale cache on the live site: CSS/JS links carry `?v=`.

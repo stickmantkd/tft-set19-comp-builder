@@ -7,13 +7,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=20261214d">
+<link rel="stylesheet" href="css/styles.css?v=20261214e">
 </head>
-<body>
+<body data-page="comps">
 <div class="app">
   <section class="rail" aria-label="Comp settings">
     <header class="rail-head">
       <div>
+        <nav class="pages" aria-label="Pages"><a href="index.html" aria-current="page">Comp Builder</a><a href="ladder.html">Trait Ladder</a></nav>
         <h1>TFT Set 19 <span>Comp Builder</span></h1>
         <p class="sub">Prismatic Tour · patch 19.1 (Dec 8 update) · finds boards that turn on the most traits</p>
       </div>
@@ -63,7 +64,7 @@
       <div class="lbl">Goal</div>
       <div class="seg" id="goal" role="group" aria-label="Goal"></div>
       <p class="hint" id="goalHint"></p>
-      <label class="check"><input type="checkbox" id="ladder"> Trait Ladder augment <small class="muted">(add its random emblem under Emblems)</small></label>
+      <p class="hint"><a class="xlink" href="ladder.html">Playing the Trait Ladder augment? Use the Trait Ladder page</a></p>
       <div class="lbl" style="margin-top:14px">Highest unit cost</div>
       <div class="seg" id="maxcost" role="group" aria-label="Highest unit cost"></div>
       <label class="check"><input type="checkbox" id="odds"> Realistic shop odds <small class="muted">(hard-to-find units count against a board)</small></label>
@@ -157,7 +158,7 @@
       <dt>Smeech</dt><dd>Auto, Include or Exclude. Smeech needs level 9 and 9 active traits to unlock.</dd>
       <dt>Collab</dt><dd>Pick this game's Collab group, and aim for Collab 3 or 5 if you want it.</dd>
       <dt>Playstyle and Priority</dt><dd>Reroll, Fast 8 or Fast 9 (Auto follows your level). Priority slides from more traits to a stronger board.</dd>
-      <dt>Goal and Trait Ladder</dt><dd>Wide (most traits), Balanced or Deep (higher trait tiers). Tick Trait Ladder augment to chase the ladder's reward steps.</dd>
+      <dt>Goal</dt><dd>Wide (most traits), Balanced or Deep (higher trait tiers). Playing the Trait Ladder augment? Switch to the Trait Ladder page at the top.</dd>
       <dt>Highest unit cost and shop odds</dt><dd>Caps unit cost. Realistic shop odds avoids units that are hard to find at your level, especially the main carry and tank.</dd>
       <dt>Must include traits</dt><dd>Every comp will turn these traits on.</dd>
       <dt>Emblems</dt><dd>Click an emblem you hold to add it (up to 3 each); right-click or press − to remove one.</dd>
@@ -176,7 +177,7 @@
       <li>Units sorted by cost, with recommended items for the carries and tank.</li>
       <li>Where to put emblems, and what to craft from your spares.</li>
       <li>The Jazz bonus, the playstyle, and how easy the board is to hit (Easy, OK or Hard). Hover the badge for the hardest unit.</li>
-      <li>The Trait Ladder step reached, when that mode is on, and the active traits.</li>
+      <li>All traits with their breakpoints.</li>
       <li><b>Copy</b> gives the Team Planner code, <b>Copy text</b> a plain summary, and <b>Lock these units</b> keeps the board as a starting point for your next build.</li>
     </ul>
 
@@ -189,9 +190,9 @@
   </div>
 </dialog>
 
-<script src="js/data.js?v=20261214d"></script>
-<script src="js/art.js?v=20261214d"></script>
-<script src="js/engine.js?v=20261214d"></script>
-<script src="js/ui.js?v=20261214d"></script>
+<script src="js/data.js?v=20261214e"></script>
+<script src="js/art.js?v=20261214e"></script>
+<script src="js/engine.js?v=20261214e"></script>
+<script src="js/ui.js?v=20261214e"></script>
 </body>
 </html>

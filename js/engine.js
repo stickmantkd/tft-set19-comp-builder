@@ -1,6 +1,13 @@
 /* Comp engine: settings state, eligibility, scoring, search, item plan. No rendering. */
+/* ---------- PAGE ----------
+   index.html is the Comp Builder; ladder.html is the Trait Ladder page. Both share the saved settings S.
+   On the ladder page Jazz is ignored (no Jazz target or bonus) and the goal is always Wide. */
+const PAGE = (document.body && document.body.dataset.page) || "comps";
+const LADDER_PAGE = PAGE === "ladder";
+const JZ = ()=> LADDER_PAGE ? "none" : S.jazz;
+const GOAL = ()=> LADDER_PAGE ? "wide" : S.goal;
 /* ---------- STATE ---------- */
-const DEFAULTS = {level:9, extra:0, jazz:"2", goal:"wide", maxcost:7, unlockMode:"all", unlocked:{}, smeech:"auto", play:"auto", focus:"balanced", poolOpen:false, spat:0, pan:0, req:{}, ladder:false, odds:true, collab:0, collabNeed:0, emblems:{}, pin:{}};
+const DEFAULTS = {level:9, extra:0, jazz:"2", goal:"wide", maxcost:7, unlockMode:"all", unlocked:{}, smeech:"auto", play:"auto", focus:"balanced", poolOpen:false, spat:0, pan:0, req:{}, ladderTarget:"max", odds:true, collab:0, collabNeed:0, emblems:{}, pin:{}};
 let stored = {};
 try { stored = JSON.parse(localStorage.getItem("tft19-builder")||"{}"); } catch(e) {}
 let S = Object.assign({}, DEFAULTS, stored);
@@ -8,19 +15,20 @@ S.req = Object.assign({}, S.req); S.emblems = Object.fromEntries(Object.entries(
 if (stored.unlockables===false && !stored.unlockMode) S.unlockMode = "none";
 const save = ()=>{ try { localStorage.setItem("tft19-builder", JSON.stringify(S)); } catch(e) {} };
 if (stored.crown && stored.extra===undefined) S.extra = 1;   // old +1 checkbox
+delete S.ladder;                                              // old ladder checkbox: ladder mode is its own page now
 const teamSize = ()=> S.level + (S.extra||0);
 
 /* ---------- POOL ---------- */
 function eligible(u){
   // Smeech has his own Auto/Include/Exclude control: his unlock (9+ non-unique traits at level 9) is checked on the board itself
-  if (u.name==="Smeech") return S.smeech!=="out" && S.level>=9 && S.maxcost>=7 && S.jazz!=="off";
+  if (u.name==="Smeech") return S.smeech!=="out" && S.level>=9 && S.maxcost>=7 && JZ()!=="off";
   if (u.cost > S.maxcost) return false;
   if (u.unlock){
     if (S.unlockMode==="none") return false;
-    if (S.unlockMode==="mine") return !!S.unlocked[u.id] && !(S.jazz==="off" && u.traits.includes("Jazz"));
+    if (S.unlockMode==="mine") return !!S.unlocked[u.id] && !(JZ()==="off" && u.traits.includes("Jazz"));
     if (u.minLevel && u.minLevel > S.level) return false;
   }
-  if (S.jazz==="off" && u.traits.includes("Jazz")) return false;
+  if (JZ()==="off" && u.traits.includes("Jazz")) return false;
   return true;
 }
 
@@ -32,7 +40,7 @@ function evaluate(ids){
   for (const u of team) for (const t of u.traits) counts[t]=(counts[t]||0)+1;
   const emb = {}, wasted = {};
   for (const [t,n] of Object.entries(S.emblems)){
-    if (!n || (t==="Jazz" && S.jazz==="off")) continue;
+    if (!n || (t==="Jazz" && JZ()==="off")) continue;
     const holders = team.filter(u=>!u.traits.includes(t)).length;
     const eff = Math.min(n, holders);
     emb[t]=eff; if (eff<n) wasted[t]=n-eff;
@@ -56,13 +64,13 @@ function evaluate(ids){
 function score(ev){ return scoreParts(ev.nonUnique, ev.active-ev.nonUnique, ev.tierSum, ev.depth, ev.cost, ev.jazzCount, ev.jazzTier, ev.counts["Collab"]||0); }
 function scoreParts(nonUnique, uniq, tierSum, depth, cost, jazzCount, jazzTier, collabCount){
   let s;
-  if (S.goal==="wide") s = nonUnique*100 + tierSum*12 + uniq*6;
-  else if (S.goal==="balanced") s = nonUnique*60 + tierSum*35 + depth*4;
+  if (GOAL()==="wide") s = nonUnique*100 + tierSum*12 + uniq*6;
+  else if (GOAL()==="balanced") s = nonUnique*60 + tierSum*35 + depth*4;
   else s = nonUnique*20 + tierSum*40 + depth*12;
   s += cost*1.2;                                   // prefer stronger units on ties
-  const need = NEED[S.jazz]||0;
+  const need = NEED[JZ()]||0;
   if (need && jazzCount !== need) s -= 5000*Math.abs(need-jazzCount);
-  if (jazzTier) s += nonUnique*JAZZ_VALUES[jazzTier-1][0]*40; // real Jazz payoff
+  if (jazzTier && JZ()!=="none") s += nonUnique*JAZZ_VALUES[jazzTier-1][0]*40; // real Jazz payoff
   const cneed = S.collab ? S.collabNeed : 0;
   if (cneed && collabCount < cneed) s -= 5000*(cneed-collabCount);
   return s;
@@ -87,9 +95,9 @@ let EMB = new Int16Array(TNAMES.length), EMB_LIST = [];
 /* required traits: each one short of its first breakpoint costs a big penalty, like the Jazz/Collab targets */
 let REQ_LIST = [];
 function prepEmblems(){
-  REQ_LIST = Object.keys(S.req).filter(t=>S.req[t] && TIDX[t]!==undefined && !(t==="Jazz" && S.jazz==="off")).map(t=>TIDX[t]);
+  REQ_LIST = Object.keys(S.req).filter(t=>S.req[t] && TIDX[t]!==undefined && !(t==="Jazz" && JZ()==="off")).map(t=>TIDX[t]);
   EMB = new Int16Array(TNAMES.length); EMB_LIST=[];
-  for (const [t,n] of Object.entries(S.emblems)){ if(!n || (t==="Jazz"&&S.jazz==="off")) continue; EMB[TIDX[t]]=n; EMB_LIST.push(TIDX[t]); }
+  for (const [t,n] of Object.entries(S.emblems)){ if(!n || (t==="Jazz"&&JZ()==="off")) continue; EMB[TIDX[t]]=n; EMB_LIST.push(TIDX[t]); }
 }
 /* Spare Spatulas/Pans are crafted inside the search: each one becomes the craftable emblem that
    reaches the best new breakpoint on this board (activating a trait beats raising one).
@@ -133,9 +141,10 @@ function fastScore(ids){
   const jc=CNT[JAZZ_I]; let jt=0; while(jt<3 && jc>=TBP[JAZZ_I][jt]) jt++;
   let miss = 0; for (const t of REQ_LIST){ const short = TBP[t][0] - CNT[t]; if (short > 0) miss += short; }
   if (S.smeech==="auto" && nonUnique < 9 && ids.includes(SMEECH_ID)) miss += 9 - nonUnique;   // board can't unlock him
+  if (LADDER_PAGE){ const tgt = ladderTarget(); if (tgt && nonUnique < tgt) miss += tgt - nonUnique; }
   const play = playEval(ids, CNT);
   return scoreParts(nonUnique, uniq, tierSum, depth, cost, jc, jt, CNT[TIDX["Collab"]]) + FOCUS_W[S.focus]*play.score - 5000*miss
-    + (S.ladder ? ladderScore(nonUnique) : 0) - (S.odds ? oddsPenalty(ids, play) : 0);
+    + (LADDER_PAGE ? ladderScore(nonUnique) : 0) - (S.odds ? oddsPenalty(ids, play) : 0);
 }
 
 /* ---------- SHOP ODDS ----------
@@ -177,6 +186,7 @@ function hitInfo(ids, play){
 }
 
 /* ---------- TRAIT LADDER ---------- */
+const ladderTarget = ()=> S.ladderTarget==="max" ? 0 : +S.ladderTarget;   // 0 = highest step possible
 function ladderOf(n){
   let reached = null, next = null;
   for (const st of LADDER){ if (n>=st.at) reached = st; else { next = st; break; } }
@@ -250,7 +260,7 @@ function search(){
   const SMEECH = UNITS.find(u=>u.name==="Smeech").id;
   if (S.smeech==="in"){
     if (S.level < 9) return {error:"Smeech can only be unlocked at level 9. Set the level to 9 or 10, or set Smeech to Auto."};
-    if (S.jazz==="off") return {error:"Smeech is a Jazz unit, so he can't be included while Jazz is excluded. Change one of the two settings."};
+    if (JZ()==="off") return {error:"Smeech is a Jazz unit, so he can't be included while Jazz is excluded. Change one of the two settings."};
     if (S.maxcost < 7) return {error:"Smeech is a 7-cost. Set the highest unit cost to 7 to include him."};
   }
   const locked = UNITS.filter(u=>S.pin[u.id]==="lock" || (S.smeech==="in" && u.id===SMEECH)).map(u=>u.id);
@@ -259,7 +269,7 @@ function search(){
   if (free < 0) return {error:`You locked ${lockSlots} slots but the board only has ${N}. Unlock some champions.`};
   const pool = UNITS.filter(u=>eligible(u) && !(u.id===SMEECH && S.smeech!=="auto") && u.slots===1 && S.pin[u.id]!=="ban" && S.pin[u.id]!=="lock" && !(CONFLICT[u.id]!==undefined && locked.includes(CONFLICT[u.id]))).map(u=>u.id);
   if (pool.length < free) return {error:"Not enough eligible champions. Loosen the cost limit or remove some bans."};
-  const need = {"2":2,"3":3,"4":4}[S.jazz]||0;
+  const need = {"2":2,"3":3,"4":4}[JZ()]||0;
   const jazzAvail = pool.filter(i=>UNITS[i].traits.includes("Jazz")).length + locked.filter(i=>UNITS[i].traits.includes("Jazz")).length + (S.emblems.Jazz||0);
   if (need && jazzAvail < need){
     const missing = UNITS.filter(u=>u.traits.includes("Jazz") && !eligible(u)).map(u=>u.name+(u.minLevel?` (Lv${u.minLevel})`:"")).join(", ");

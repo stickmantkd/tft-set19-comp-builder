@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trait Ladder · TFT Set 19 Comp Builder (Prismatic Tour)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css?v=20261214e">
+</head>
+<body data-page="ladder">
+<div class="app">
+  <section class="rail" aria-label="Comp settings">
+    <header class="rail-head">
+      <div>
+        <nav class="pages" aria-label="Pages"><a href="index.html">Comp Builder</a><a href="ladder.html" aria-current="page">Trait Ladder</a></nav>
+        <h1>TFT Set 19 <span>Trait Ladder</span></h1>
+        <p class="sub">Prismatic Tour · patch 19.1 (Dec 8 update) · plans boards that climb the Trait Ladder augment</p>
+      </div>
+      <div class="head-actions">
+        <button class="ghost" id="helpOpen" type="button" aria-haspopup="dialog" aria-controls="help">How to use</button>
+        <button class="reset" id="resetAll" type="button">Reset filters</button>
+        <button class="go" id="go" type="button">Build comps</button>
+      </div>
+    </header>
+
+    <div class="group">
+      <div class="lbl">Level <small id="slotNote"></small></div>
+      <div class="seg" id="level" role="group" aria-label="Level"></div>
+      <div class="spare slots" id="slots"><span class="name">Extra team slots <small>Crown, Cape, Shield, augments</small></span><span class="ctl"><button type="button" id="slotMinus" aria-label="One fewer extra slot">−</button><span class="n" id="slotN">0</span><button type="button" id="slotPlus" aria-label="One more extra slot">+</button></span></div>
+      <div class="lbl" style="margin-top:14px">Spare Spatula / Frying Pan <small>crafted into comps</small></div>
+      <div class="spares" id="spares"></div>
+      <p class="hint">The builder crafts them into whichever emblem makes the best board (Spatula = origin, Pan = class) and shows the recipe on each comp.</p>
+    </div>
+
+    <div class="group">
+      <div class="lbl">Ladder target</div>
+      <div class="seg jazz" id="ladderTarget" role="group" aria-label="Ladder target"></div>
+      <p class="hint" id="ladderTargetHint"></p>
+      <div class="lbl" style="margin-top:14px">Smeech <small>7-cost Jazz · Slayer</small></div>
+      <div class="seg jazz" id="smeech" role="group" aria-label="Smeech"></div>
+      <p class="hint" id="smeechHint"></p>
+    </div>
+
+    <div class="group">
+      <div class="lbl">Collab group this game <button class="textbtn" id="clearCollab" type="button">None</button></div>
+      <input class="search full" id="collabFind" type="search" placeholder="Type Collab champs you see, e.g. Kayn, Graves">
+      <select class="select" id="collab" aria-label="Collab group"></select>
+      <div class="seg" id="collabNeed" role="group" aria-label="Collab target" style="margin-top:6px"></div>
+      <p class="hint" id="collabHint"></p>
+    </div>
+
+    <div class="group">
+      <div class="lbl">Playstyle</div>
+      <div class="seg" id="play" role="group" aria-label="Playstyle"></div>
+      <p class="hint" id="playHint"></p>
+      <div class="lbl" style="margin-top:14px">Priority</div>
+      <div class="seg five" id="focus" role="group" aria-label="Priority"></div>
+      <p class="hint" id="focusHint"></p>
+    </div>
+
+    <div class="group">
+      <div class="lbl">Highest unit cost</div>
+      <div class="seg" id="maxcost" role="group" aria-label="Highest unit cost"></div>
+      <label class="check"><input type="checkbox" id="odds"> Realistic shop odds <small class="muted">(hard-to-find units count against a board)</small></label>
+    </div>
+
+    <div class="group wide trait-group">
+      <div class="lbl">Must include traits <span class="lbl-tools"><small id="reqCount"></small><button class="textbtn" id="clearReq" type="button">Clear</button></span></div>
+      <div class="req-traits" id="reqTraits"></div>
+      <p class="hint">Ticked traits must be active in every comp (at least their first breakpoint). Emblems and crafted emblems count.</p>
+    </div>
+
+    <div class="group wide emb-group">
+      <div class="lbl">Emblems <button class="textbtn" id="clearEmb" type="button">Clear</button></div>
+      <div class="emblems" id="emblems"></div>
+      <p class="hint">Click an emblem to add one (up to 3), right-click or the small minus to remove. Each gives +1 to its trait on a unit that doesn't already have it. Add the random emblem the Trait Ladder augment gave you here.</p>
+    </div>
+
+    <div class="group wide unl-group">
+      <div class="lbl">Unlockable units <span class="lbl-tools"><small id="unlockCount"></small><button class="textbtn" id="clearUnlock" type="button">Clear</button></span></div>
+      <div class="seg" id="unlockMode" role="group" aria-label="Unlockable units"></div>
+      <p class="hint" id="unlockHint"></p>
+      <input class="search full" id="unlockFind" type="search" placeholder="Search unlockables by name, trait or condition" style="margin-top:8px">
+      <div class="unlock-list" id="unlockList"></div>
+    </div>
+
+  </section>
+
+  <main class="main">
+    <section class="track" aria-labelledby="trackTitle">
+      <div class="res-head">
+        <h2 id="trackTitle">Ladder rewards</h2>
+        <span class="res-meta" id="trackMeta"></span>
+      </div>
+      <ol class="steps-track" id="track"></ol>
+    </section>
+
+    <div class="res-head">
+      <h2 id="resTitle">Comps</h2>
+      <span class="res-meta" id="resMeta"></span>
+    </div>
+    <div id="results">
+      <div class="empty"><strong>Pick a level, a ladder target and the emblems you hold, then press Build comps.</strong><br>Each active non-unique trait is one step on the ladder. Lock champions you already hold in the pool below and the builder fills the rest of the board around them.</div>
+    </div>
+
+    <section class="pool" aria-labelledby="poolTitle">
+      <div class="pool-head">
+        <h2 id="poolTitle"><button class="pool-toggle" id="poolToggle" type="button" aria-expanded="false" aria-controls="poolBody">
+          <svg class="chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Champion pool <small id="poolSummary"></small></button></h2>
+        <div class="pool-tools" id="poolTools">
+          <input class="search" id="search" type="search" placeholder="Filter by name or trait">
+          <button class="textbtn" id="clearPool" type="button">Reset locks &amp; bans</button>
+        </div>
+      </div>
+      <div id="poolBody">
+      <p class="legend">Click once to <b class="l">lock</b> (always in the comp), again to <b class="b">ban</b>, again to reset. Faded units can't be fielded with your current settings. A <b class="c">blue underline</b> marks this game's Collab champions.</p>
+      <div id="pool"></div>
+      </div>
+    </section>
+
+    <footer>
+      Unofficial fan tool. Data from community trackers (tft.ninja, tftraits) for patch 19.1 with the Dec 2 and Dec 8 updates (Nasus, Renata Glasc, Galio and Syndra no longer need unlocking). Values may change with patches.
+      Simplifications: K/DA is counted by units, not total star level. Unlock conditions other than level are assumed met. Baron Nashor takes 2 slots and only appears when locked.
+      Champion art: Set 19 portraits from tft.ninja; item icons from Riot Data Dragon; both saved in the art folder. Items: each comp gets builds for its two highest-cost carries and its main tank. Builds are each unit's most-played full item set on tactics.tools from games played Dec 8–10, 2026 (after the Dec 8 update); units with too few games use their top single items. Dashed items are general picks for the role where no match data exists yet. Emblems go on other units when possible so carries keep 3 item slots.
+      Trait Ladder rewards are approximate (tftraits) and may change with patches.
+    </footer>
+  </main>
+</div>
+
+<dialog class="help cdlg" id="compDlg" aria-labelledby="compDlgTitle">
+  <div class="help-head">
+    <h2 id="compDlgTitle">Comp</h2>
+    <div class="cdlg-nav">
+      <button class="help-x" id="compDlgPrev" type="button" aria-label="Previous comp"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="help-x" id="compDlgNext" type="button" aria-label="Next comp"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="help-x" id="compDlgClose" type="button" aria-label="Close"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+  <div class="help-body cdlg-body" id="compDlgBody"></div>
+</dialog>
+
+<dialog class="help" id="help" aria-labelledby="helpTitle">
+  <div class="help-head">
+    <h2 id="helpTitle">How to use the Trait Ladder page</h2>
+    <button class="help-x" id="helpClose" type="button" aria-label="Close"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="help-body">
+    <ol class="steps">
+      <li><span><b>Add what you hold</b>: level, extra slots, spare Spatulas and Pans, and the augment's random emblem under Emblems.</span></li>
+      <li><span>Pick a <b>Ladder target</b> and press <b>Build comps</b>. Each active non-unique trait is one step on the ladder.</span></li>
+      <li><span>Press <b>Copy team code</b> on a comp and paste it into the in-game Team Planner.</span></li>
+    </ol>
+
+    <h3>Ladder target</h3>
+    <dl class="defs">
+      <dt>Highest</dt><dd>Climbs as high as your board allows.</dd>
+      <dt>Step 9, 13 or 14</dt><dd>Every comp is planned to reach that step, then climbs further if it can. Steps 13 and 14 usually need level 10, emblems, spares or extra slots.</dd>
+    </dl>
+
+    <h3>Reward track</h3>
+    <ul class="dots">
+      <li>Shows every reward step. After a build, the steps your best comp reaches light up and the next one is outlined.</li>
+      <li>Your target step is marked.</li>
+    </ul>
+
+    <h3>The comp list</h3>
+    <ul class="dots">
+      <li>Each row shows the units, active traits, total cost, the ladder step reached and how many traits short of the next reward, and the playstyle.</li>
+      <li>Click a row for the full card: items, emblems, crafting, and how to close a 1–2 trait gap to the next reward.</li>
+      <li>Use the arrows or the ← → keys to move between comps in the card.</li>
+    </ul>
+
+    <h3>Good to know</h3>
+    <ul class="dots">
+      <li>Settings are shared with the Comp Builder page, except Jazz, which this page ignores, and the ladder target.</li>
+      <li>Level, emblems, unlockable units, Smeech, Collab, playstyle and the other filters work the same as on the Comp Builder.</li>
+      <li><b>Reset filters</b> clears everything on both pages. You can undo it for 6 seconds.</li>
+    </ul>
+  </div>
+</dialog>
+
+<script src="js/data.js?v=20261214e"></script>
+<script src="js/art.js?v=20261214e"></script>
+<script src="js/engine.js?v=20261214e"></script>
+<script src="js/ui.js?v=20261214e"></script>
+<script src="js/ladder.js?v=20261214e"></script>
+</body>
+</html>

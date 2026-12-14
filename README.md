@@ -1,6 +1,6 @@
 # TFT Set 19 Comp Builder (Prismatic Tour)
 
-**Live site: https://stickmantkd.github.io/tft-set19-comp-builder/**
+**Live site: https://stickmantkd.github.io/tft-set19-comp-builder/** · Trait Ladder page: https://stickmantkd.github.io/tft-set19-comp-builder/ladder.html
 
 A fast team-comp finder for **Teamfight Tactics Set 19 "Prismatic Tour"**, built around **Jazz**, the trait that gets stronger for every other trait you have active.
 
@@ -19,6 +19,7 @@ To use it offline, download this repository and open `index.html` in any browser
 Newest first. The full developer change log is in [HISTORY.md](HISTORY.md).
 
 ### Dec 14, 2026
+- **Trait Ladder page**: Trait Ladder mode moved to its own page. Pick a target step (Highest, 9, 13 or 14), see the reward track light up for your best comp, and get a plan to reach the next reward. Switch pages at the top.
 - The Jazz trait now stands out in brass and comes first in each comp's trait list.
 - Fixed the page scrolling sideways on wide screens; hover names near the right edge now open to the left.
 - **Compact comp list**: each comp is one row with its units, active traits, cost, playstyle and copy buttons. Click a row for the full card with items, emblems, Jazz bonus and more.
@@ -63,12 +64,14 @@ Newest first. The full developer change log is in [HISTORY.md](HISTORY.md).
 ## Project layout
 
 ```
-index.html        page layout
+index.html        Comp Builder page
+ladder.html       Trait Ladder page
 css/styles.css    styles
 js/data.js        units, traits, items, emblems, shop odds, ladder rewards
 js/art.js         image helpers
 js/engine.js      settings, scoring and comp search
-js/ui.js          controls and result cards
+js/ui.js          controls and result cards (both pages)
+js/ladder.js      Trait Ladder reward track
 art/              champion, item, component, trait and emblem images
 CLAUDE.md         core technical notes (for Claude Code)
 STATUS.md         current status: links, data, features, recent changes
