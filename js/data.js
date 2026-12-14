@@ -317,3 +317,17 @@ const SLOT_ITEM = {"Spatula+Spatula":"Tactician's Crown","Frying Pan+Spatula":"T
 const EMBLEM_TRAITS = ["Beach Pop","Classical","Heartsteel","Hyperpop","Illbeats","Ionic Spark","Jazz","K/DA","Pentakill","Rock","True Damage",
   "Arcanist","Bodyguard","Choreographer","Frontman","Hitmaker","Juggernaut","Manager","Prodigy","Renegade","Slayer","Swiftstriker"];
 const EMBLEM_ICON_EXT = {"Hyperpop":"webp","Prodigy":null};
+
+/* Shop odds per level, % per shop slot for costs 1-5 (tftflow / TFT Academy / MetaTFT, patch 19.1).
+   7-costs come from unlocks, not shop odds. UNIQUE_BY_COST = different champions at each cost in the pool. */
+const SHOP_ODDS = {1:[100,0,0,0,0],2:[100,0,0,0,0],3:[75,25,0,0,0],4:[55,30,15,0,0],5:[45,33,20,2,0],6:[30,40,25,5,0],
+  7:[16,30,43,10,1],8:[15,20,32,30,3],9:[10,17,25,33,15],10:[5,10,20,40,25],11:[1,2,12,50,35]};
+const UNIQUE_BY_COST = {1:15,2:18,3:16,4:22,5:19};
+
+/* Trait Ladder (Prismatic augment): a reward each time active non-unique traits reach a step.
+   Rewards from tftraits; sites differ on exact bundles, so treat them as approximate. */
+const LADDER = [
+  {at:2, reward:"Gold Reforger"}, {at:3, reward:"3 gold"}, {at:4, reward:"5 gold"}, {at:5, reward:"a component"},
+  {at:6, reward:"7 gold or two 3-costs (50/50)"}, {at:7, reward:"Component Anvil + 2 gold"},
+  {at:8, reward:"Completed Item Anvil or 2 components"}, {at:9, reward:"random 5-cost, 10 gold, Lucky Item Chest"},
+  {at:13, reward:"15 gold, Item Remover, Radiant Thief's Gloves or Champion Duplicator"}, {at:14, reward:"Masterwork Upgrade + 10 gold"}];

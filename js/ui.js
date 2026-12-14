@@ -49,6 +49,8 @@ function renderControls(){
   seg("goal", [["wide","Wide"],["balanced","Balanced"],["deep","Deep"]], "goal", refresh);
   seg("maxcost", [[3,"≤3"],[4,"≤4"],[5,"≤5"],[7,"7"]], "maxcost", refresh);
   renderSlots();
+  document.getElementById("ladder").checked = !!S.ladder;
+  document.getElementById("odds").checked = S.odds!==false;
   seg("unlockMode", [["all","All"],["mine","Mine only"],["none","None"]], "unlockMode", refresh);
 }
 function refresh(){
@@ -267,10 +269,41 @@ function teamCode(team){
   while (slots.length<10) slots.push("000");
   return {code:"02"+slots.join("")+"TFTSet19", dropped: Math.max(0, ids.length-10)};
 }
+document.getElementById("ladder").onchange = e=>{ S.ladder = e.target.checked; if (S.ladder) S.goal = "wide"; save(); renderControls(); refresh(); };
+document.getElementById("odds").onchange = e=>{ S.odds = e.target.checked; save(); refresh(); };
+/* Trait Ladder line for one comp: step reached, next reward, and the cheapest way to close a small gap */
+function ladderHTML(ev){
+  if (!S.ladder) return "";
+  const L = ladderOf(ev.nonUnique);
+  const now = L.reached ? `<b>Step ${L.reached.at}</b> reached (${L.reached.reward})` : "No step yet";
+  let next = "";
+  if (L.next){
+    next = ` · next at <b>${L.next.at}</b>, ${L.short} short: ${L.next.reward}`;
+    if (L.short<=2){
+      const near = nearTraits(ev.team.map(u=>u.id)).slice(0,3);
+      const ways = [];
+      const withEmb = near.filter(x=>EMBLEM_TRAITS.includes(x.trait)), unitOnly = near.filter(x=>!EMBLEM_TRAITS.includes(x.trait));
+      if (withEmb.length) ways.push(`one more unit or emblem for ${withEmb.map(x=>`${x.trait} ${x.have}/${x.need}`).join(", ")}`);
+      if (unitOnly.length) ways.push(`one more unit for ${unitOnly.map(x=>`${x.trait} ${x.have}/${x.need}`).join(", ")}`);
+      const lo = leftoverAdvice(ev);
+      if (lo.spat + lo.pan > 0) ways.push("a crafted emblem from your unused spares");
+      ways.push("an extra team slot");
+      next += `<span class="ladder-how">To get there: ${ways.join("; or ")}.</span>`;
+    }
+  } else next = " · top of the ladder";
+  return `<div class="ladder"><span class="craft-lbl">Ladder</span><span>${now}${next}</span></div>`;
+}
+function hitHTML(ids, play){
+  if (S.odds===false) return "";
+  const h = hitInfo(ids, play), u = UNITS[h.worst];
+  const tip = `Hardest to find: ${u.name} (${u.cost}-cost), about 1 in ${Math.round(h.shops/h.copies)} shops per copy at level ${S.level}${h.copies>1?`, needs ${h.copies} copies for 2-star`:""}.${h.better?` Easier at level ${h.better}.`:""}`;
+  return `<div class="hitread h${h.grade}" title="${tip}"><b>${h.grade}</b><div class="stat"><b>to hit</b><span>${h.grade==="Easy"?"units are easy to find":`${u.name}${h.better?` · easier at Lv${h.better}`:""}`}</span></div></div>`;
+}
 function compText(letter, ev, sorted, holders, traitList, plan){
   const L = [];
   let head = `TFT Set 19 comp ${letter} · Level ${S.level}${S.extra?` (+${S.extra} slot${S.extra>1?"s":""})`:""} · ${ev.nonUnique} active traits · ${ev.cost} total cost`;
   if (ev.jazzTier){ const [hp,da]=JAZZ_VALUES[ev.jazzTier-1]; head += ` · Jazz ${[2,3,4][ev.jazzTier-1]}: +${fmt(ev.nonUnique*hp)}% HP, +${fmt(ev.nonUnique*da)}% Dmg Amp`; }
+  if (S.ladder){ const Ld = ladderOf(ev.nonUnique); head += ` · Trait Ladder step ${Ld.reached?Ld.reached.at:0}${Ld.next?`, next at ${Ld.next.at}`:""}`; }
   L.push(head, "");
   L.push("Units: " + sorted.map(u=>`${u.name} (${u.cost})`).join(", "));
   const emb = sorted.filter(u=>holders[u.id]).map(u=>`${holders[u.id].join(" + ")} emblem on ${u.name}`);
@@ -349,6 +382,7 @@ function renderResults(res){
         <span class="rank">${String.fromCharCode(65+idx)}</span>
         <div class="stat"><b>${ev.nonUnique}</b><span>active traits${ev.active>ev.nonUnique?` (+${ev.active-ev.nonUnique} unique)`:""}</span></div>
         <div class="stat"><b>${ev.cost}</b><span>total cost</span></div>
+        ${hitHTML(c.ids, play)}
         <div class="playread g${play.grade}" title="${play.notes.length?play.notes.join(' · '):'Carry and tank fit this playstyle'}"><b>${play.grade}</b><div class="stat"><b>${PLAY_LABEL[play.style]}</b><span>board strength ${Math.round(play.score)}/100</span></div></div>
         ${jazzHTML}
         <div class="comp-actions"><button class="btn" data-a="lock" type="button">Lock these units</button><button class="btn primary" data-a="code" type="button" title="Paste into the in-game Team Planner">Copy team code</button><button class="btn" data-a="copy" type="button" title="Units, traits and items as text">Copy text</button></div>
@@ -356,6 +390,7 @@ function renderResults(res){
       <div class="units">${unitsHTML}</div>
       ${itemsHTML}
       ${craftHTML(ev, holders)}
+      ${ladderHTML(ev)}
       <div class="traits">${traitsHTML}</div>
       ${Object.keys(S.req).filter(t=>!tierOf(t, ev.counts[t]||0)).length?`<p class="note warn">Could not activate: ${Object.keys(S.req).filter(t=>!tierOf(t, ev.counts[t]||0)).join(", ")}</p>`:""}
       ${play.notes.length?`<p class="note warn">${play.notes.join(" · ")}</p>`:""}

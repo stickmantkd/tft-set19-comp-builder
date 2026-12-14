@@ -1,6 +1,6 @@
 /* Comp engine: settings state, eligibility, scoring, search, item plan. No rendering. */
 /* ---------- STATE ---------- */
-const DEFAULTS = {level:9, extra:0, jazz:"2", goal:"wide", maxcost:7, unlockMode:"all", unlocked:{}, smeech:"auto", play:"auto", focus:"balanced", poolOpen:false, spat:0, pan:0, req:{}, collab:0, collabNeed:0, emblems:{}, pin:{}};
+const DEFAULTS = {level:9, extra:0, jazz:"2", goal:"wide", maxcost:7, unlockMode:"all", unlocked:{}, smeech:"auto", play:"auto", focus:"balanced", poolOpen:false, spat:0, pan:0, req:{}, ladder:false, odds:true, collab:0, collabNeed:0, emblems:{}, pin:{}};
 let stored = {};
 try { stored = JSON.parse(localStorage.getItem("tft19-builder")||"{}"); } catch(e) {}
 let S = Object.assign({}, DEFAULTS, stored);
@@ -133,7 +133,67 @@ function fastScore(ids){
   const jc=CNT[JAZZ_I]; let jt=0; while(jt<3 && jc>=TBP[JAZZ_I][jt]) jt++;
   let miss = 0; for (const t of REQ_LIST){ const short = TBP[t][0] - CNT[t]; if (short > 0) miss += short; }
   if (S.smeech==="auto" && nonUnique < 9 && ids.includes(SMEECH_ID)) miss += 9 - nonUnique;   // board can't unlock him
-  return scoreParts(nonUnique, uniq, tierSum, depth, cost, jc, jt, CNT[TIDX["Collab"]]) + FOCUS_W[S.focus]*playEval(ids, CNT).score - 5000*miss;
+  const play = playEval(ids, CNT);
+  return scoreParts(nonUnique, uniq, tierSum, depth, cost, jc, jt, CNT[TIDX["Collab"]]) + FOCUS_W[S.focus]*play.score - 5000*miss
+    + (S.ladder ? ladderScore(nonUnique) : 0) - (S.odds ? oddsPenalty(ids, play) : 0);
+}
+
+/* ---------- SHOP ODDS ----------
+   shops(u) = expected number of shops (5 slots) to see one copy of this exact champion, at the easiest level
+   from 3 up to your level (cheap units are usually bought earlier). 7-costs come from unlocks: no penalty.
+   The main carry and main tank need 3 copies for 2-star, everyone else 1. */
+let SHOPS = null, SHOPS_LEVEL = -1;
+function shopsFor(cost, level){
+  if (cost>5) return 1;
+  let best = Infinity;
+  for (let L=3; L<=Math.min(level,11); L++){
+    const pSlot = (SHOP_ODDS[L][cost-1]/100) / UNIQUE_BY_COST[cost];
+    if (pSlot>0) best = Math.min(best, 1 / (1 - Math.pow(1-pSlot, 5)));
+  }
+  return best;
+}
+function shopsTable(){
+  if (SHOPS_LEVEL !== S.level){ SHOPS = UNITS.map(u=>shopsFor(u.cost, S.level)); SHOPS_LEVEL = S.level; }
+  return SHOPS;
+}
+function oddsPenalty(ids, play){
+  const sh = shopsTable(); let pen = 0;
+  for (const i of ids){
+    const key = i===play.carry || i===play.tank;
+    pen += key ? 40*Math.max(0, Math.log2(3*sh[i]/30)) : 15*Math.max(0, Math.log2(sh[i]/10));
+  }
+  return pen;
+}
+/* readout for one board: hardest unit to hit and an easier level if there is one */
+function hitInfo(ids, play){
+  const need = i => (i===play.carry || i===play.tank) ? 3 : 1;
+  const cost = (L)=> Math.max(...ids.map(i=>need(i)*shopsFor(UNITS[i].cost, L)));
+  let worst = ids[0], ws = 0;
+  for (const i of ids){ const v = need(i)*shopsFor(UNITS[i].cost, S.level); if (v>ws){ ws=v; worst=i; } }
+  const grade = ws<=20 ? "Easy" : ws<=60 ? "OK" : "Hard";
+  let better = null;
+  if (grade!=="Easy") for (let L=S.level+1; L<=10; L++){ if (cost(L) <= Math.min(ws*0.6, 60)){ better = L; break; } }
+  return {grade, worst, shops:ws, copies:need(worst), better};
+}
+
+/* ---------- TRAIT LADDER ---------- */
+function ladderOf(n){
+  let reached = null, next = null;
+  for (const st of LADDER){ if (n>=st.at) reached = st; else { next = st; break; } }
+  return {reached, next, short: next ? next.at - n : 0, steps: LADDER.filter(st=>n>=st.at).length};
+}
+function ladderScore(n){
+  const L = ladderOf(n); let b = L.steps*15;
+  if (n>=9) b += 150; if (n>=13) b += 400; if (n>=14) b += 250;
+  if (L.next && L.short===1 && L.next.at>=9) b += 60;          // one trait away from a big step: keep it
+  return b;
+}
+/* traits one unit/emblem short of turning on, for "how to reach the next step" */
+function nearTraits(ids){
+  fastScore(ids);
+  const out = [];
+  for (let t=0;t<CNT.length;t++){ if (TUNI[t]) continue; const c=CNT[t], first=TBP[t][0]; if (c>0 && c===first-1) out.push({trait:TNAMES[t], have:c, need:first}); }
+  return out;
 }
 
 /* ---------- PLAYABILITY ----------
