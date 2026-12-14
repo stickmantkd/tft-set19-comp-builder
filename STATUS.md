@@ -24,7 +24,7 @@ The living part of the project notes: update it after every meaningful change (s
 - Comp list: compact rows with units, active traits, total cost, playstyle, Copy team code and Copy text. Clicking a row opens the full card in a popup (arrows / ← → move between comps).
 - Full card: units, item builds, emblem holders and crafting, Jazz bonus, playstyle, Easy / OK / Hard to hit, active traits; Copy (Team Planner code), Copy text, Lock these units.
 - Header: page switch (Comp Builder | Trait Ladder), How to use (help dialog), Reset filters (with undo), Build comps. Collapsible champion pool with lock / ban.
-- Trait Ladder page (`ladder.html`): same filters minus Jazz and Goal, plus Ladder target (Highest / 9 / 13 / 14); reward track for steps 2–14 lit up for the best comp; rows show the step reached and how far to the next; the popup card shows the ladder plan. Settings are shared with the Comp Builder.
+- Trait Ladder page (`ladder.html`): same filters minus Jazz and Goal, plus Ladder target (Highest / 9 / 13 / 14); reward track for steps 2–14 lit up for the best comp; rows show the step reached and how far to the next; the popup card shows the ladder plan and a Level by level climb (board for each level from 4 up: add / sell, traits, rewards reached). Settings are shared with the Comp Builder.
 
 ## User preferences
 
@@ -40,7 +40,8 @@ The living part of the project notes: update it after every meaningful change (s
 
 Newest first; full list in [HISTORY.md](HISTORY.md).
 
-- Trait Ladder moved to its own page, `ladder.html`. Asset version `20261214e`.
+- Trait Ladder page: Level by level climb (board per level with add / sell). Asset version `20261214f`.
+- Trait Ladder moved to its own page, `ladder.html`.
 - Fixed sideways scrolling on wide screens (edge tooltips open inward).
 - Comp list is now compact rows; full details open in a popup card.
 - README now has player-facing Patch notes by date.

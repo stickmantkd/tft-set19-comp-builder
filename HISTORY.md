@@ -55,3 +55,4 @@ What was built, in order, with the user's request behind each change. The whole 
 - Comp rows spaced out: more room between unit icons, trait chips and the two lines.
 - Jazz trait highlighted in brass and listed first in comp rows and the detail card.
 - Trait Ladder moved to its own page (ladder.html): ladder target, reward track, step stats in rows; main page drops the ladder checkbox and links to it. Settings shared; Jazz ignored on the ladder page.
+- Trait Ladder page: "Level by level" climb in the comp popup and Copy text (climbPath in engine.js): a board per level from 4 up, add/sell moves, traits and new reward steps.

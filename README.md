@@ -19,6 +19,7 @@ To use it offline, download this repository and open `index.html` in any browser
 Newest first. The full developer change log is in [HISTORY.md](HISTORY.md).
 
 ### Dec 14, 2026
+- **Trait Ladder: level by level**: each comp's card now shows a board for every level from 4 up, with what to add and sell and which ladder rewards you reach at each level. Also in Copy text.
 - **Trait Ladder page**: Trait Ladder mode moved to its own page. Pick a target step (Highest, 9, 13 or 14), see the reward track light up for your best comp, and get a plan to reach the next reward. Switch pages at the top.
 - The Jazz trait now stands out in brass and comes first in each comp's trait list.
 - Fixed the page scrolling sideways on wide screens; hover names near the right edge now open to the left.

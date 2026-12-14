@@ -301,6 +301,24 @@ function ladderHTML(ev){
   } else next = " · top of the ladder";
   return `<div class="ladder"><span class="craft-lbl">Ladder</span><span>${now}${next}</span></div>`;
 }
+/* ladder page: the boards to play on the way up, with what to add and sell at each level */
+function climbHTML(climb){
+  if (!climb || climb.length < 2) return "";
+  const tile = (i, cls)=>{ const u = UNITS[i]; return `<span class="cu${cls?" "+cls:""}" style="--cc:var(--c${Math.min(u.cost,5)})" title="${u.name} (${u.cost})">${iconHTML(u,"ico")}</span>`; };
+  const nm = ids => ids.map(i=>`<b>${UNITS[i].name}</b>`).join(", ");
+  const rows = climb.map(st=>{
+    const addSet = new Set(st.add);
+    const units = st.ids.slice().sort((a,b)=>UNITS[a].cost-UNITS[b].cost || UNITS[a].name.localeCompare(UNITS[b].name))
+      .map(i=>tile(i, !st.first && addSet.has(i) ? "new" : "")).join("");
+    const moves = st.first ? `<span class="cl-mv">Start with these ${st.ids.length}</span>`
+      : `${st.add.length?`<span class="cl-mv add">Add ${nm(st.add)}</span>`:""}${st.sell.length?`<span class="cl-mv sell">Sell ${nm(st.sell)}</span>`:""}${!st.add.length&&!st.sell.length?`<span class="cl-mv">No change</span>`:""}`;
+    const steps = st.newSteps.length ? `<span class="cl-step">Step ${st.newSteps.map(x=>x.at).join(", ")}: ${st.newSteps[st.newSteps.length-1].reward}</span>` : "";
+    return `<li class="${st.newSteps.length?"up":""}"><span class="cl-lv">Lv ${st.level}</span>
+      <div class="cl-body"><div class="cl-moves">${moves}</div><div class="cl-units">${units}</div></div>
+      <div class="cl-tr"><b>${st.traits}</b><span>traits</span>${steps}</div></li>`;
+  }).join("");
+  return `<section class="climb"><h3 class="climb-h"><span class="craft-lbl">Level by level</span><span class="muted">Boards to play on the way up. Earlier levels only use costs the shop shows often there.</span></h3><ol class="climb-list">${rows}</ol></section>`;
+}
 /* ladder page: step reached and distance to the next reward, as a row stat */
 function ladderStat(ev){
   const L = ladderOf(ev.nonUnique);
@@ -312,7 +330,7 @@ function hitHTML(ids, play){
   const tip = `Hardest to find: ${u.name} (${u.cost}-cost), about 1 in ${Math.round(h.shops/h.copies)} shops per copy at level ${S.level}${h.copies>1?`, needs ${h.copies} copies for 2-star`:""}.${h.better?` Easier at level ${h.better}.`:""}`;
   return `<div class="hitread h${h.grade}" title="${tip}"><b>${h.grade}</b><div class="stat"><b>to hit</b><span>${h.grade==="Easy"?"units are easy to find":`${u.name}${h.better?` · easier at Lv${h.better}`:""}`}</span></div></div>`;
 }
-function compText(letter, ev, sorted, holders, traitList, plan){
+function compText(letter, ev, sorted, holders, traitList, plan, climb){
   const L = [];
   let head = `TFT Set 19 comp ${letter} · Level ${S.level}${S.extra?` (+${S.extra} slot${S.extra>1?"s":""})`:""} · ${ev.nonUnique} active traits · ${ev.cost} total cost`;
   if (ev.jazzTier && !LADDER_PAGE){ const [hp,da]=JAZZ_VALUES[ev.jazzTier-1]; head += ` · Jazz ${[2,3,4][ev.jazzTier-1]}: +${fmt(ev.nonUnique*hp)}% HP, +${fmt(ev.nonUnique*da)}% Dmg Amp`; }
@@ -325,6 +343,14 @@ function compText(letter, ev, sorted, holders, traitList, plan){
   L.push("Traits: " + on.filter(x=>!TRAITS[x.t].unique).map(x=>`${x.n} ${x.t}`).join(", "));
   const uniq = on.filter(x=>TRAITS[x.t].unique);
   if (uniq.length) L.push("Unique: " + uniq.map(x=>x.t).join(", "));
+  if (climb && climb.length > 1){
+    L.push("", "Level by level:");
+    const names = ids => ids.map(i=>UNITS[i].name).join(", ");
+    for (const st of climb){
+      const what = st.first ? `play ${names(st.ids)}` : [st.add.length?`add ${names(st.add)}`:"", st.sell.length?`sell ${names(st.sell)}`:""].filter(Boolean).join("; ") || "no change";
+      L.push(`- Lv${st.level}: ${what} (${st.traits} traits${st.newSteps.length?`, reaches step ${st.newSteps.map(x=>x.at).join(", ")}`:""})`);
+    }
+  }
   if (plan.length){
     L.push("", "Items:");
     for (const p of plan) L.push(`- ${p.u.name} (${p.label.replace(" · ",", ").toLowerCase().replace(/\bad\b/,"AD").replace(/\bap\b/,"AP")}): ${p.items.map(i=>i.name+(i.gen?"*":"")).join(", ")}`);
@@ -359,7 +385,8 @@ function compData(c, idx){
   const sorted = ev.team.slice().sort((a,b)=>a.cost-b.cost||a.name.localeCompare(b.name));
   const traitList = Object.entries(ev.counts).map(([t,n])=>({t,n,tier:tierOf(t,n)}))
     .sort((a,b)=>(b.tier>0)-(a.tier>0) || TRAITS[a.t].unique-TRAITS[b.t].unique || b.tier-a.tier || b.n-a.n || a.t.localeCompare(b.t));
-  return {c, idx, letter:String.fromCharCode(65+idx), ev, play, plan, holders, sorted, traitList};
+  return {c, idx, letter:String.fromCharCode(65+idx), ev, play, plan, holders, sorted, traitList,
+    climb: LADDER_PAGE ? climbPath(c.ids) : null};
 }
 function bindCopy(root, d){
   root.querySelector('[data-a="code"]').onclick=(e)=>{
@@ -370,7 +397,7 @@ function bindCopy(root, d){
   };
   root.querySelector('[data-a="copy"]').onclick=(e)=>{
     e.stopPropagation();
-    copyText(compText(d.letter, d.ev, d.sorted, d.holders, d.traitList, d.plan) + String.fromCharCode(10) + "Team code: " + teamCode(d.ev.team).code, e.currentTarget, "Copy text");
+    copyText(compText(d.letter, d.ev, d.sorted, d.holders, d.traitList, d.plan, d.climb) + String.fromCharCode(10) + "Team code: " + teamCode(d.ev.team).code, e.currentTarget, "Copy text");
   };
 }
 /* compact row for the results list: units, active traits, cost, playstyle, copy buttons */
@@ -439,6 +466,7 @@ function compCard(d){
     ${itemsHTML}
     ${craftHTML(ev, holders)}
     ${ladderHTML(ev)}
+    ${climbHTML(d.climb)}
     <div class="traits">${traitsHTML}</div>
     ${missed.length?`<p class="note warn">Could not activate: ${missed.join(", ")}</p>`:""}
     ${LADDER_PAGE && ladderTarget() && ev.nonUnique < ladderTarget()?`<p class="note warn">Could not reach step ${ladderTarget()}: ${ladderTarget()-ev.nonUnique} trait${ladderTarget()-ev.nonUnique>1?"s":""} short. Add emblems, spares or an extra slot, or raise the level.</p>`:""}

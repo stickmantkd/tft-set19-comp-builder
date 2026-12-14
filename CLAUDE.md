@@ -68,6 +68,7 @@ Classic `<script>` tags, **not ES modules** (so file:// works). Load order matte
 - **Playability** (`playEval`, `PLAY_PTS`): carry and tank cost vs playstyle (Reroll / Fast 8 / Fast 9; auto from level), 5-step priority `S.focus`.
 - **Shop odds**: `shopsFor(cost, level)` = min over levels 3..L of 1/(1−(1−p)^5), p = odds% / unique champs at that cost. 7-costs (unlock based) count as 1. Main carry and main tank need 3 copies (heavy penalty); others light. `hitInfo` grades Easy ≤ 20 shops, OK ≤ 60, else Hard, and suggests an easier level.
 - **Trait Ladder** (`ladderOf`, `ladderScore`, `ladderTarget`, `nearTraits`): steps from `LADDER`; extra weight at 9, 13, 14 and for being one short of a big step. Old saved `S.ladder` is deleted on load.
+- **Ladder climb** (`climbPath`, ladder page): works backward from the final board; each level's board (size L + extra) uses units with ≥ 10% shop odds at that level (no 7-costs, respects bans / unlock rules), scored on non-unique traits plus a bonus for keeping units the next board uses. Gives add / sell per level. Starts at `CLIMB_FROM` (4).
 - **Smeech**: controlled only by `S.smeech` (auto / include / exclude), independent of the unlock list; needs level ≥ 9, maxcost ≥ 7, Jazz not off.
 - **Unlockables**: `S.unlockMode` all / mine / none; `S.unlocked` remembers the "mine" list. Clicking a tile while on All/None converts to a Mine list.
 

@@ -198,6 +198,89 @@ function ladderScore(n){
   if (L.next && L.short===1 && L.next.at>=9) b += 60;          // one trait away from a big step: keep it
   return b;
 }
+/* ---------- LADDER CLIMB ----------
+   Level-by-level boards that lead to a finished comp: what to add and sell at each level.
+   Works backward from the final board. Each earlier board uses only costs the shop shows often
+   at that level (>= 10% odds, no 7-costs), and prefers keeping units the next board still uses. */
+const CLIMB_FROM = 4;
+function climbTraits(ids){
+  CNT.fill(0);
+  for (const i of ids) for (const t of UT[i]) CNT[t]++;
+  const n = ids.length;
+  EUSED.fill(0);
+  for (const t of EMB_LIST){ const e = Math.min(EMB[t], n - CNT[t]); CNT[t] += e; EUSED[t] = e; }
+  craftSpares(n);
+  let nonUnique=0, tierSum=0;
+  for (let t=0;t<CNT.length;t++){
+    const c=CNT[t]; if(!c || TUNI[t]) continue; const bp=TBP[t]; let tier=0; while(tier<bp.length && c>=bp[tier]) tier++;
+    if (tier){ nonUnique++; tierSum+=tier; }
+  }
+  return {nonUnique, tierSum};
+}
+function climbPool(L){
+  return UNITS.filter(u=>u.slots===1 && u.cost<=5 && SHOP_ODDS[L][u.cost-1]>=10 && S.pin[u.id]!=="ban"
+    && u.name!=="Smeech" && eligible(u) && !(u.minLevel && u.minLevel > L)).map(u=>u.id);
+}
+function climbBoard(size, pool, next, final){
+  const nextSet = new Set(next), finalSet = new Set(final);
+  const sc = (ids)=>{ const r = climbTraits(ids); let s = r.nonUnique*100 + r.tierSum*4;
+    for (const i of ids){ if (nextSet.has(i)) s += 30; if (finalSet.has(i)) s += 8; } return s; };
+  const ok = (set, c)=> CONFLICT[c]===undefined || !set.has(CONFLICT[c]);
+  const fill = (cur)=>{                                   // add the best unit until the board is full
+    while (cur.length < size){
+      const set = new Set(cur); let bc=-1, bs=-Infinity;
+      for (const c of pool){ if (set.has(c) || !ok(set,c)) continue; const s = sc(cur.concat(c)); if (s>bs){ bs=s; bc=c; } }
+      if (bc<0) break; cur.push(bc);
+    }
+    return cur;
+  };
+  const polish = (cur)=>{                                 // best single swaps until nothing improves
+    let curS = sc(cur), improved = true;
+    while (improved){ improved = false;
+      for (let i=0;i<cur.length;i++){ const set = new Set(cur);
+        for (const c of pool){ if (set.has(c)) continue; const old = cur[i]; set.delete(old);
+          if (!ok(set,c)){ set.add(old); continue; }
+          cur[i]=c; const s = sc(cur);
+          if (s > curS+1e-9){ curS = s; set.add(c); improved = true; } else { cur[i]=old; set.add(old); }
+        }
+      }
+    }
+    return {ids:cur, s:curS};
+  };
+  // seed: next board's units that are in reach here, trimmed by dropping whichever hurts least
+  let seed = next.filter(i=>pool.includes(i));
+  while (seed.length > size){
+    let bi=0, bs=-Infinity;
+    for (let i=0;i<seed.length;i++){ const s = sc(seed.filter((_,j)=>j!==i)); if (s>bs){ bs=s; bi=i; } }
+    seed.splice(bi,1);
+  }
+  let best = polish(fill(seed));
+  for (let r=0;r<6;r++){                                  // a few random starts in case the seed is a dead end
+    const shuffled = pool.slice().sort(()=>Math.random()-.5), cur = [], set = new Set();
+    for (const c of shuffled){ if (cur.length>=size) break; if (ok(set,c)){ cur.push(c); set.add(c); } }
+    const t = polish(cur); if (t.s > best.s) best = t;
+  }
+  return best.ids;
+}
+function climbPath(finalIds){
+  prepEmblems();
+  const Lf = S.level, extra = S.extra||0, N = finalIds.length;
+  const boards = {[Lf]: finalIds.slice()};
+  for (let L = Lf-1; L >= CLIMB_FROM; L--){
+    const size = Math.min(L + extra, N - (Lf - L));        // one more unit per level up
+    boards[L] = climbBoard(size, climbPool(L), boards[L+1], finalIds);
+  }
+  const out = []; let prev = [], prevN = 0;
+  for (let L = Math.min(CLIMB_FROM, Lf); L <= Lf; L++){
+    const ids = boards[L], set = new Set(ids), pset = new Set(prev);
+    const n = climbTraits(ids).nonUnique;
+    const newSteps = LADDER.filter(st=>st.at>prevN && st.at<=n);
+    out.push({level:L, ids, add: ids.filter(i=>!pset.has(i)), sell: prev.filter(i=>!set.has(i)), traits:n, newSteps, first: L===Math.min(CLIMB_FROM, Lf)});
+    prev = ids; prevN = Math.max(prevN, n);
+  }
+  return out;
+}
+
 /* traits one unit/emblem short of turning on, for "how to reach the next step" */
 function nearTraits(ids){
   fastScore(ids);
