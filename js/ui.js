@@ -381,4 +381,25 @@ document.getElementById("go").onclick=()=>{
     document.getElementById("resTitle").scrollIntoView({behavior:"smooth"}); console.log("search ms", Math.round(performance.now()-t)); }, 20);
 };
 
+/* Reset filters: every setting back to its default. Champion pool locks/bans and the pool's open state are kept.
+   The button offers Undo for a few seconds. */
+let resetBackup = null, resetTimer = 0;
+function applyState(next){
+  S = next; save();
+  document.getElementById("collabFind").value = ""; document.getElementById("unlockFind").value = "";
+  applyCollab(); renderCollab(); renderControls(); refresh(); setPoolOpen(S.poolOpen);
+}
+document.getElementById("resetAll").onclick = e=>{
+  const btn = e.currentTarget;
+  if (resetBackup){                         // second click within the window = Undo
+    applyState(resetBackup); resetBackup = null; clearTimeout(resetTimer);
+    btn.textContent = "Reset filters"; btn.classList.remove("undo"); return;
+  }
+  resetBackup = JSON.parse(JSON.stringify(S));
+  applyState({...JSON.parse(JSON.stringify(DEFAULTS)), pin:S.pin, poolOpen:S.poolOpen});
+  btn.textContent = "Undo reset"; btn.classList.add("undo");
+  clearTimeout(resetTimer);
+  resetTimer = setTimeout(()=>{ resetBackup = null; btn.textContent = "Reset filters"; btn.classList.remove("undo"); }, 6000);
+};
+
 applyCollab(); renderCollab(); renderControls(); refresh(); setPoolOpen(S.poolOpen);
