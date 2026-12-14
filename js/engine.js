@@ -11,7 +11,8 @@ const teamSize = ()=> S.level + (S.crown?1:0);
 
 /* ---------- POOL ---------- */
 function eligible(u){
-  if (u.name==="Smeech" && S.smeech!=="auto") return S.smeech==="in" && S.level>=9 && S.maxcost>=7 && S.jazz!=="off";
+  // Smeech has his own Auto/Include/Exclude control: his unlock (9+ non-unique traits at level 9) is checked on the board itself
+  if (u.name==="Smeech") return S.smeech!=="out" && S.level>=9 && S.maxcost>=7 && S.jazz!=="off";
   if (u.cost > S.maxcost) return false;
   if (u.unlock){
     if (S.unlockMode==="none") return false;
@@ -115,6 +116,7 @@ function craftSpares(n){
     CNT[bt]++; EUSED[bt]++; left[bb]--; CRAFTED.push([bb, bt]);
   }
 }
+const SMEECH_ID = UNITS.find(u=>u.name==="Smeech").id;
 function fastScore(ids){
   CNT.fill(0); let cost=0;
   for (const i of ids){ cost+=UNITS[i].cost; for (const t of UT[i]) CNT[t]++; }
@@ -129,6 +131,7 @@ function fastScore(ids){
   }
   const jc=CNT[JAZZ_I]; let jt=0; while(jt<3 && jc>=TBP[JAZZ_I][jt]) jt++;
   let miss = 0; for (const t of REQ_LIST){ const short = TBP[t][0] - CNT[t]; if (short > 0) miss += short; }
+  if (S.smeech==="auto" && nonUnique < 9 && ids.includes(SMEECH_ID)) miss += 9 - nonUnique;   // board can't unlock him
   return scoreParts(nonUnique, uniq, tierSum, depth, cost, jc, jt, CNT[TIDX["Collab"]]) + FOCUS_W[S.focus]*playEval(ids, CNT).score - 5000*miss;
 }
 

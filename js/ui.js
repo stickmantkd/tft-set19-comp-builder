@@ -17,8 +17,8 @@ const JAZZ_HINTS = {
   "4":"All 4 Jazz. +2% HP and +1.75% Damage Amp per active non-unique trait. Smeech needs level 9."
 };
 const SMEECH_HINTS = {
-  auto:"Smeech is used when he fits (needs level 9 and unlockables allowed).",
-  in:"Every comp includes Smeech. He unlocks at level 9 once you have 9+ non-unique traits active.",
+  auto:"Smeech is used at level 9+ on boards with 9+ active non-unique traits (his unlock). No need to tick him in Unlockable units.",
+  in:"Every comp includes Smeech (you already have him). Needs level 9.",
   out:"Smeech is never used."
 };
 const PLAY_HINTS = {
@@ -99,7 +99,7 @@ const UNLOCK_HINTS = {
 document.addEventListener("input", e=>{ if (e.target.id==="unlockFind") renderUnlocks(); });
 document.getElementById("clearUnlock").onclick = ()=>{ S.unlocked = {}; S.unlockMode = "mine"; save(); renderControls(); refresh(); };
 function renderUnlocks(){
-  const list = UNITS.filter(u=>u.unlock);
+  const list = UNITS.filter(u=>u.unlock && u.name!=="Smeech");   // Smeech has his own control
   document.getElementById("unlockHint").textContent = UNLOCK_HINTS[S.unlockMode];
   const isOn = u => S.unlockMode==="all" ? true : S.unlockMode==="none" ? false : !!S.unlocked[u.id];
   document.getElementById("unlockCount").textContent = `${list.filter(isOn).length}/${list.length} selected`;
