@@ -1,4 +1,4 @@
-# TFT Set 19 Comp Builder
+# TFT Set 19 Comp Builder (Prismatic Tour)
 
 A fast team-comp finder for **Teamfight Tactics Set 19 "Prismatic Tour"**, built around **Jazz**, the trait that gets stronger for every other trait you have active.
 

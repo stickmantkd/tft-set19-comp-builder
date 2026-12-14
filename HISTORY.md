@@ -44,3 +44,4 @@ What was built, in order, with the user's request behind each change. The whole 
 - **Realistic shop odds** (on by default): penalises hard-to-hit units for your level (main carry / tank need 3 copies); card shows Easy / OK / Hard to hit with the hardest unit and an easier level. Cut 5-costs at L7–9 with trait counts nearly unchanged.
 - Discussed hosting on **GitHub Pages** (works as is; not set up yet).
 - Added this file, [CLAUDE.md](CLAUDE.md), and the session log under `history/`.
+- Project named **TFT Set 19 Comp Builder (Prismatic Tour)** (page title, header, README, CLAUDE.md).

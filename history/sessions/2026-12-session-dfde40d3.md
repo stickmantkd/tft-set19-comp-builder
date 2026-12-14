@@ -1,4 +1,4 @@
-# Session log: TFT Set 19 Comp Builder
+# Session log: TFT Set 19 Comp Builder (Prismatic Tour)
 
 Readable export of Claude Code session `dfde40d3-282b-4566-b8a2-85574ca4399d.jsonl`: user messages and Claude's replies only (tool calls, tool output and thinking are left out; email redacted). 46 user turns.
 

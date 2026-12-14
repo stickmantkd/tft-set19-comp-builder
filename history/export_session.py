@@ -27,7 +27,7 @@ for line in open(src, encoding="utf-8"):
     elif typ == "assistant" and isinstance(c, list):
         t = clean("\n\n".join(b.get("text","") for b in c if b.get("type")=="text"))
         if t: out.append(f"\n**Claude:**\n\n{t}\n")
-head = (f"# Session log: TFT Set 19 Comp Builder\n\nReadable export of Claude Code session `{src.split('/')[-1].split(chr(92))[-1]}`: "
+head = (f"# Session log: TFT Set 19 Comp Builder (Prismatic Tour)\n\nReadable export of Claude Code session `{src.split('/')[-1].split(chr(92))[-1]}`: "
         f"user messages and Claude's replies only (tool calls, tool output and thinking are left out; email redacted). "
         f"{turns} user turns.\n")
 open(dst, "w", encoding="utf-8").write(head + "".join(out))

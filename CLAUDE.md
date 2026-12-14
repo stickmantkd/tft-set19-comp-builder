@@ -1,4 +1,4 @@
-# TFT Set 19 Comp Builder: notes for Claude
+# TFT Set 19 Comp Builder (Prismatic Tour): notes for Claude
 
 Read this first when working on this project. It is a static web tool for **TFT Set 19 "Prismatic Tour"** that searches for team comps that activate many traits (for the Jazz trait, whose bonus grows with active non-unique traits), with emblem, unlock, Smeech, Collab, playstyle, Trait Ladder and shop-odds options.
 
