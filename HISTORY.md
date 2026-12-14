@@ -47,3 +47,4 @@ What was built, in order, with the user's request behind each change. The whole 
 - Project named **TFT Set 19 Comp Builder (Prismatic Tour)** (page title, header, README, CLAUDE.md).
 - Git history rebuilt from the session (one commit per change, original dates) and pushed to GitHub.
 - **How to use** button in the header opens a help window (moved from the README); README links to the live site.
+- Project notes split: core in CLAUDE.md, living state in STATUS.md (imported by CLAUDE.md); GitHub and Pages info added.

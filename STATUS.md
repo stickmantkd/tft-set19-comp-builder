@@ -1,0 +1,47 @@
+# Current status
+
+The living part of the project notes: update it after every meaningful change (see "Keeping docs up to date" in [CLAUDE.md](CLAUDE.md)). Stable, core information stays in CLAUDE.md.
+
+**Last updated:** 2026-12-14
+
+## Where it lives
+
+- Repository: https://github.com/stickmantkd/tft-set19-comp-builder (public, branch `main`, remote `origin`). GitHub account `stickmantkd`; `gh` is logged in.
+- Live site: https://stickmantkd.github.io/tft-set19-comp-builder/ (GitHub Pages from `main` / root; redeploys about 1–2 minutes after a push).
+- Git history: rebuilt from the build session, one commit per request with its original date and the request quoted.
+
+## Game data
+
+- Patch 19.1 (Dec 8 update).
+- Unlocks: Nasus, Renata Glasc, Galio, Syndra are normal shop units; 32 unlockables remain. Sources: TFT wiki, tft-boost, the user's in-game check.
+- Item builds: tactics.tools Item Trios, games from Dec 8–10.
+- Shop odds: tftflow, TFT Academy, MetaTFT. Trait Ladder rewards: tftraits (approximate).
+- Team Planner ids: Blitz. Champion art: tft.ninja. Item and emblem icons: Riot Data Dragon.
+
+## Features
+
+- Filters: level 6–10 and 0–3 extra team slots; spare Spatula / Frying Pan (crafted into emblems); Jazz Exclude / Best / 2 / 3 / 4; Smeech Auto / Include / Exclude; Collab group and 3 / 5 target; playstyle and 5-step Priority; Goal Wide / Balanced / Deep; Trait Ladder augment; highest unit cost; Realistic shop odds (on by default); must-include traits (Origins and Classes); emblems held; unlockable units All / Mine / None.
+- Each comp card: units, item builds, emblem holders and crafting, Jazz bonus, playstyle, Easy / OK / Hard to hit, Trait Ladder step, active traits; Copy (Team Planner code), Copy text, Lock these units.
+- Header: How to use (help dialog), Reset filters (with undo), Build comps. Collapsible champion pool with lock / ban.
+
+## User preferences
+
+- Icon-only tiles with instant hover tooltips; no `cursor:help` "?" cursor.
+- Compact comp cards, wide filters, everything on one page with filters on top.
+- Changing Spatula / Pan counts must not auto-build.
+- Origins and Classes shown separately.
+- How-to-use guidance lives on the site (help dialog), not in the README.
+- Docs split: core notes in CLAUDE.md, living state here.
+
+## Recent changes
+
+Newest first; full list in [HISTORY.md](HISTORY.md).
+
+- Split project notes into core (CLAUDE.md) and living status (this file).
+- How to use moved from the README into the site as a help dialog; README links to the live site.
+- Pushed to GitHub and turned on GitHub Pages.
+- Trait Ladder mode and realistic shop odds.
+
+## Open ideas
+
+- None queued.

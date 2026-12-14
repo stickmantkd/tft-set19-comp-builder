@@ -32,7 +32,8 @@ js/art.js         image helpers
 js/engine.js      settings, scoring and comp search
 js/ui.js          controls and result cards
 art/              champion, item, component, trait and emblem images
-CLAUDE.md         technical notes (for Claude Code)
+CLAUDE.md         core technical notes (for Claude Code)
+STATUS.md         current status: links, data, features, recent changes
 HISTORY.md        change history
 history/          build session log and export script
 ```
