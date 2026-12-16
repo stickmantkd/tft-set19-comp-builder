@@ -215,13 +215,13 @@ function renderPool(){
     row.innerHTML=`<span>${c}-cost</span><div class="chips"></div>`;
     const chips=row.querySelector(".chips");
     for (const u of list){
-      const st=S.pin[u.id];
+      const st=S.pin[u.id], why = st ? null : whyNot(u);
       const b=document.createElement("button"); b.type="button";
-      b.className="pc"+(c===7?" c7":"")+(st==="lock"?" locked":"")+(st==="ban"?" banned":"")+(u.traits.includes("Collab")?" collab":"")+(!eligible(u)&&st!=="lock"?" na":"");
+      b.className="pc"+(c===7?" c7":"")+(st==="lock"?" locked":"")+(st==="ban"?" banned":"")+(u.traits.includes("Collab")?" collab":"")+(why?" na":"");
       b.style.setProperty("--cc", `var(--c${c===7?5:c})`);
       const gate = u.minLevel?` · Lv${u.minLevel}`:"";
-      b.title = u.traits.join(", ")+(u.unlock?" · unlockable"+gate:"");
-      b.innerHTML=`${iconHTML(u,"pico")}${u.name}<small>${u.traits.filter(t=>!TRAITS[t].unique).join(" · ")||u.traits[0]}</small>`;
+      b.title = u.traits.join(", ")+(u.unlock?" · unlockable"+gate:"")+(why?` · ${why[1]}`:"");
+      b.innerHTML=`${iconHTML(u,"pico")}${u.name}<small>${u.traits.filter(t=>!TRAITS[t].unique).join(" · ")||u.traits[0]}</small>${why?`<em class="why">${why[0]}</em>`:""}`;
       b.setAttribute("aria-pressed", st==="lock"?"true":"false");
       b.onclick=()=>{ const cur=S.pin[u.id]; if(!cur) S.pin[u.id]="lock"; else if(cur==="lock") S.pin[u.id]="ban"; else delete S.pin[u.id];
         if (S.pin[u.id]==="lock" && CONFLICT[u.id]!==undefined && S.pin[CONFLICT[u.id]]==="lock") delete S.pin[CONFLICT[u.id]];

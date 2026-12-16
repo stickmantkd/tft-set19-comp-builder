@@ -40,7 +40,8 @@ The living part of the project notes: update it after every meaningful change (s
 
 Newest first; full list in [HISTORY.md](HISTORY.md).
 
-- Patch 19.2: Jazz 4 gives Jazz champions 50% more; removed the wrong ×2.5 (it was the Dig on This augment). Asset version `20261216b`.
+- Champion pool: faded units show the reason (`whyNot`), e.g. "Needs Lv 10" on Sona. Asset version `20261216c`.
+- Patch 19.2: Jazz 4 gives Jazz champions 50% more; removed the wrong ×2.5 (it was the Dig on This augment).
 - Board tier (S–D) shown in comp rows.
 - Level by level climb made realistic: per-level cost caps (one 3-cost at Lv4, two at Lv5–6, no 4-costs before Lv8).
 - Trait Ladder page: Level by level climb (board per level with add / sell).

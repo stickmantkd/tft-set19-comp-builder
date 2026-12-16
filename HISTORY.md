@@ -62,3 +62,4 @@ What was built, in order, with the user's request behind each change. The whole 
 - Board tier badge (S–D, from playEval) shown next to the playstyle in comp rows on both pages; hover shows the strength score and notes.
 - `overflow-x:clip` on `body` too, so focus or scripted scrolling can't shift the page sideways.
 - Patch 19.2: `JAZZ_UNIT_MULT` is now per tier ([1, 1, 1.5]); the old flat 2.5 came from the Dig on This augment text, not the trait. The Jazz 4 extra is in the score, weighted by the share of Jazz units. No other 19.2 change touches the data. Item builds still 19.1.
+- Champion pool: faded units show a short reason (`whyNot(u)` in engine.js, mirrors `eligible`), after Sona looked broken at level 9.

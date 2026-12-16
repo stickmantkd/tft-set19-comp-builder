@@ -335,7 +335,9 @@ h1 span{color:var(--brass)}
 .pc small{font-weight:500;color:var(--ink-3);font-size:.68rem}
 .pc.locked{border-color:var(--lock);color:var(--lock);background:#12241c}
 .pc.banned{border-color:#6a2f36;color:var(--ban);text-decoration:line-through;background:#1f1215}
-.pc.na{opacity:.38}
+.pc.na{color:var(--ink-3);background:transparent}
+.pc.na .pico{filter:grayscale(.7) opacity(.45)}
+.pc .why{font-style:normal;font-weight:600;font-size:.75rem;color:var(--ink-2);padding-left:7px;border-left:1px solid var(--line-2)}
 .pc .dot{width:6px;height:6px;border-radius:50%;background:var(--cc);flex:none}
 .pc.c7 .dot{background:var(--prism)}
 

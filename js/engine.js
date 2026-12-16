@@ -32,6 +32,20 @@ function eligible(u){
   return true;
 }
 
+/* why eligible(u) says no, in the same order: [short label, full sentence] */
+function whyNot(u){
+  if (eligible(u)) return null;
+  const jazzOff = ["Jazz off", "Jazz is set to Exclude"];
+  const cost = ["Over cost limit", `Highest unit cost is set to ${S.maxcost}`];
+  if (u.name==="Smeech") return S.smeech==="out" ? ["Excluded", "Smeech is set to Exclude"]
+    : S.level<9 ? ["Needs Lv 9", "Unlocks at level 9"] : S.maxcost<7 ? cost : jazzOff;
+  if (u.cost > S.maxcost) return cost;
+  if (u.unlock && S.unlockMode==="none") return ["Unlockables off", "Unlockable units are set to None"];
+  if (u.unlock && S.unlockMode==="mine" && !S.unlocked[u.id]) return ["Not in your list", "Not picked in your unlockable units"];
+  if (u.unlock && S.unlockMode==="all" && u.minLevel > S.level) return [`Needs Lv ${u.minLevel}`, `Unlocks at level ${u.minLevel}`];
+  return jazzOff;
+}
+
 /* ---------- EVALUATION ---------- */
 function tierOf(trait, n){ const bp=TRAITS[trait].bp; let t=0; for(const b of bp) if(n>=b) t++; return t; }
 function evaluate(ids){

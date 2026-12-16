@@ -19,6 +19,7 @@ To use it offline, download this repository and open `index.html` in any browser
 Newest first. The full developer change log is in [HISTORY.md](HISTORY.md).
 
 ### Dec 16, 2026
+- Faded units in the Champion pool now say why you can't use them, like "Needs Lv 10" on Sona.
 - Updated for **patch 19.2**: at Jazz 4, Jazz champions now get 50% more Health and Damage Amp, and the builder counts it.
 - Fixed the "on Jazz units" bonus, which was shown too high (that number belongs to the Dig on This augment).
 - Each comp in the list now shows its board tier (S to D) next to the playstyle, on both pages.
