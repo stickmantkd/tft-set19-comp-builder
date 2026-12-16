@@ -18,6 +18,9 @@ To use it offline, download this repository and open `index.html` in any browser
 
 Newest first. The full developer change log is in [HISTORY.md](HISTORY.md).
 
+### Dec 16, 2026
+- Each comp in the list now shows its board tier (S to D) next to the playstyle, on both pages.
+
 ### Dec 14, 2026
 - Level by level plans are more realistic: at most one 3-cost at level 4, two at levels 5–6, and no 4-costs before level 8.
 - **Trait Ladder: level by level**: each comp's card now shows a board for every level from 4 up, with what to add and sell and which ladder rewards you reach at each level. Also in Copy text.

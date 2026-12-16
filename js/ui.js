@@ -416,7 +416,7 @@ function compRow(d){
         <span class="stat"><b>${ev.nonUnique}</b><span>traits</span></span>
         <span class="stat"><b>${ev.cost}</b><span>cost</span></span>
         ${LADDER_PAGE ? ladderStat(ev) : ""}
-        <span class="stat"><b>${PLAY_LABEL[play.style]}</b><span>type</span></span>
+        <span class="crow-play" title="Board strength ${Math.round(play.score)}/100${play.notes.length?` · ${play.notes.join(" · ")}`:""}"><b class="tier g${play.grade}"><span class="sr">Board tier </span>${play.grade}</b><span class="stat"><b>${PLAY_LABEL[play.style]}</b><span>type</span></span></span>
       </span>
     </button>
     <div class="comp-actions"><button class="btn primary" data-a="code" type="button" title="Paste into the in-game Team Planner">Copy team code</button><button class="btn" data-a="copy" type="button" title="Units, traits and items as text">Copy text</button></div>`;

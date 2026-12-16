@@ -57,3 +57,7 @@ What was built, in order, with the user's request behind each change. The whole 
 - Trait Ladder moved to its own page (ladder.html): ladder target, reward track, step stats in rows; main page drops the ladder checkbox and links to it. Settings shared; Jazz ignored on the ladder page.
 - Trait Ladder page: "Level by level" climb in the comp popup and Copy text (climbPath in engine.js): a board per level from 4 up, add/sell moves, traits and new reward steps.
 - Ladder climb: per-level cost caps from shop odds (climbCaps): a cost needs ≥15% odds; under 30% only 1 (15–19%) or 2 (20–29%) units of it. Fixes unrealistic boards like two 3-costs at level 4.
+
+## 2026-12-16
+- Board tier badge (S–D, from playEval) shown next to the playstyle in comp rows on both pages; hover shows the strength score and notes.
+- `overflow-x:clip` on `body` too, so focus or scripted scrolling can't shift the page sideways.

@@ -2,7 +2,7 @@
 
 The living part of the project notes: update it after every meaningful change (see "Keeping docs up to date" in [CLAUDE.md](CLAUDE.md)). Stable, core information stays in CLAUDE.md.
 
-**Last updated:** 2026-12-14
+**Last updated:** 2026-12-16
 
 ## Where it lives
 
@@ -21,7 +21,7 @@ The living part of the project notes: update it after every meaningful change (s
 ## Features
 
 - Filters: level 6–10 and 0–3 extra team slots; spare Spatula / Frying Pan (crafted into emblems); Jazz Exclude / Best / 2 / 3 / 4; Smeech Auto / Include / Exclude; Collab group and 3 / 5 target; playstyle and 5-step Priority; Goal Wide / Balanced / Deep; highest unit cost; Realistic shop odds (on by default); must-include traits (Origins and Classes); emblems held; unlockable units All / Mine / None.
-- Comp list: compact rows with units, active traits, total cost, playstyle, Copy team code and Copy text. Clicking a row opens the full card in a popup (arrows / ← → move between comps).
+- Comp list: compact rows with units, active traits, total cost, board tier (S–D), playstyle, Copy team code and Copy text. Clicking a row opens the full card in a popup (arrows / ← → move between comps).
 - Full card: units, item builds, emblem holders and crafting, Jazz bonus, playstyle, Easy / OK / Hard to hit, active traits; Copy (Team Planner code), Copy text, Lock these units.
 - Header: page switch (Comp Builder | Trait Ladder), How to use (help dialog), Reset filters (with undo), Build comps. Collapsible champion pool with lock / ban.
 - Trait Ladder page (`ladder.html`): same filters minus Jazz and Goal, plus Ladder target (Highest / 9 / 13 / 14); reward track for steps 2–14 lit up for the best comp; rows show the step reached and how far to the next; the popup card shows the ladder plan and a Level by level climb (board for each level from 4 up: add / sell, traits, rewards reached). Settings are shared with the Comp Builder.
@@ -34,13 +34,14 @@ The living part of the project notes: update it after every meaningful change (s
 - Origins and Classes shown separately.
 - How-to-use guidance lives on the site (help dialog), not in the README.
 - Docs split: core notes in CLAUDE.md, living state here.
-- Results list stays minimal (units, traits, cost, type, copy buttons); everything else goes in the popup card.
+- Results list stays minimal (units, traits, cost, board tier, type, copy buttons); everything else goes in the popup card.
 
 ## Recent changes
 
 Newest first; full list in [HISTORY.md](HISTORY.md).
 
-- Level by level climb made realistic: per-level cost caps (one 3-cost at Lv4, two at Lv5–6, no 4-costs before Lv8). Asset version `20261214g`.
+- Board tier (S–D) shown in comp rows. Asset version `20261216a`.
+- Level by level climb made realistic: per-level cost caps (one 3-cost at Lv4, two at Lv5–6, no 4-costs before Lv8).
 - Trait Ladder page: Level by level climb (board per level with add / sell).
 - Trait Ladder moved to its own page, `ladder.html`.
 - Fixed sideways scrolling on wide screens (edge tooltips open inward).
