@@ -1,5 +1,6 @@
 /* Set 19 game data: units, traits, unlocks, Collab groups, item builds. Pure data, no DOM. */
-/* ---------- DATA (Set 19, patch 19.1 with the Dec 2 / Dec 8 updates) ----------
+/* ---------- DATA (Set 19, patch 19.2) ----------
+   19.2 (Dec 16) changed no costs, traits, breakpoints, unlocks or shop odds; only Jazz 4 matters here.
    Nasus, Renata Glasc, Galio and Syndra are in the shop from the start (TFT wiki, tft-boost; confirmed in game). */
 const RAW = `
 Elise|1|Ionic Spark,Frontman|
@@ -102,7 +103,7 @@ const ORIGINS = {"Beach Pop":[3,5],"Classical":[2,4,6],"EDM":[2],"Gu Feng":[2,3,
 const CLASSES = {"Arcanist":[2,4,6],"Bodyguard":[2,4,6],"Choreographer":[2,3,4,5],"Collab":[3,5],"Encore":[2,4],"Frontman":[2,4,6],"Hitmaker":[2,4],"Juggernaut":[2,4,6],"Manager":[2,3,4],"Prodigy":[2,3,4,5],"Renegade":[2,3,4,5],"Slayer":[2,4,6],"Swiftstriker":[2,3,4,5],"Trickshot":[2,3,4]};
 const UNIQUES = ["8-Bit","Beat Master","Boy Band","Composer","Country","Disco","Emo","Freestyle","Goth","Hype Man","Indie","Mariachi","Melodic Heart","One Monster Band","Producer","Record Mogul","Synthwave","Tango","Windblessed"];
 const JAZZ_VALUES = [[1,1],[1.5,1.5],[2,1.75]]; // [Health %, Damage Amp %] per active non-unique trait, Jazz 2/3/4
-const JAZZ_UNIT_MULT = 2.5; // Jazz champions gain 150% increased
+const JAZZ_UNIT_MULT = [1,1,1.5]; // extra on Jazz champions themselves: patch 19.2 gives them 50% more at Jazz 4 (2/3: same as the team)
 
 const TRAITS = {};
 for (const [k,v] of Object.entries(ORIGINS)) TRAITS[k] = {bp:v, unique:false, kind:"origin"};

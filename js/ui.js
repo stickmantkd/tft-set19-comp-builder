@@ -16,7 +16,7 @@ const JAZZ_HINTS = {
   any:"Picks whatever Jazz count gives the biggest bonus, or none if traits win out.",
   "2":"Exactly 2 Jazz (units + emblems). Every active non-unique trait gives +1% HP and +1% Damage Amp.",
   "3":"Exactly 3 Jazz. +1.5% HP and +1.5% Damage Amp per active non-unique trait.",
-  "4":"All 4 Jazz. +2% HP and +1.75% Damage Amp per active non-unique trait. Smeech needs level 9."
+  "4":"All 4 Jazz. +2% HP and +1.75% Damage Amp per active non-unique trait, and 50% more on the Jazz champions. Smeech needs level 9."
 };
 const SMEECH_HINTS = {
   auto:"Smeech is used at level 9+ on boards with 9+ active non-unique traits (his unlock). No need to tick him in Unlockable units.",
@@ -436,11 +436,11 @@ function compCard(d){
   const div=document.createElement("article"); div.className="comp";
   let jazzHTML="";
   if (ev.jazzTier && !LADDER_PAGE){
-    const [hp,da]=JAZZ_VALUES[ev.jazzTier-1];
+    const [hp,da]=JAZZ_VALUES[ev.jazzTier-1], jm=JAZZ_UNIT_MULT[ev.jazzTier-1];
     jazzHTML=`<div class="jazzread" title="Jazz ${[2,3,4][ev.jazzTier-1]}: ${hp}% HP and ${da}% Damage Amp per active non-unique trait">
       <div class="stat"><b>+${fmt(ev.nonUnique*hp)}%</b><span>team Health</span></div>
       <div class="stat"><b>+${fmt(ev.nonUnique*da)}%</b><span>team Dmg Amp</span></div>
-      <div class="stat"><b>+${fmt(ev.nonUnique*hp*JAZZ_UNIT_MULT)}% / ${fmt(ev.nonUnique*da*JAZZ_UNIT_MULT)}%</b><span>on Jazz units</span></div></div>`;
+      ${jm>1?`<div class="stat"><b>+${fmt(ev.nonUnique*hp*jm)}% / ${fmt(ev.nonUnique*da*jm)}%</b><span>on Jazz units</span></div>`:""}</div>`;
   }
   const unitsHTML = sorted.map(u=>`<div class="unit${u.cost===7?" c7":""}${S.pin[u.id]==="lock"?" locked":""}" style="--cc:var(--c${u.cost===7?5:u.cost})">
     ${iconHTML(u,"ico")}<div class="txt">

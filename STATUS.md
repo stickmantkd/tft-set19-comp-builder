@@ -12,9 +12,9 @@ The living part of the project notes: update it after every meaningful change (s
 
 ## Game data
 
-- Patch 19.1 (Dec 8 update).
+- Patch 19.2 (Dec 16, official notes checked): only Jazz 4 changed for this tool; costs, traits, breakpoints, unlocks and shop odds are the same. Jazz team values 1/1, 1.5/1.5, 2/1.75 confirmed on 19.2 trackers (seemeta); op.gg still shows older ones.
 - Unlocks: Nasus, Renata Glasc, Galio, Syndra are normal shop units; 32 unlockables remain. Sources: TFT wiki, tft-boost, the user's in-game check.
-- Item builds: tactics.tools Item Trios, games from Dec 8–10.
+- Item builds: tactics.tools Item Trios, games from Dec 8–10 (19.1). Refresh once 19.2 has enough games.
 - Shop odds: tftflow, TFT Academy, MetaTFT. Trait Ladder rewards: tftraits (approximate).
 - Team Planner ids: Blitz. Champion art: tft.ninja. Item and emblem icons: Riot Data Dragon.
 
@@ -40,7 +40,8 @@ The living part of the project notes: update it after every meaningful change (s
 
 Newest first; full list in [HISTORY.md](HISTORY.md).
 
-- Board tier (S–D) shown in comp rows. Asset version `20261216a`.
+- Patch 19.2: Jazz 4 gives Jazz champions 50% more; removed the wrong ×2.5 (it was the Dig on This augment). Asset version `20261216b`.
+- Board tier (S–D) shown in comp rows.
 - Level by level climb made realistic: per-level cost caps (one 3-cost at Lv4, two at Lv5–6, no 4-costs before Lv8).
 - Trait Ladder page: Level by level climb (board per level with add / sell).
 - Trait Ladder moved to its own page, `ladder.html`.
@@ -55,4 +56,4 @@ Newest first; full list in [HISTORY.md](HISTORY.md).
 
 ## Open ideas
 
-- None queued.
+- Refresh item builds from tactics.tools when 19.2 has enough games (a few days after Dec 16).

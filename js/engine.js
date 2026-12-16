@@ -70,7 +70,10 @@ function scoreParts(nonUnique, uniq, tierSum, depth, cost, jazzCount, jazzTier, 
   s += cost*1.2;                                   // prefer stronger units on ties
   const need = NEED[JZ()]||0;
   if (need && jazzCount !== need) s -= 5000*Math.abs(need-jazzCount);
-  if (jazzTier && JZ()!=="none") s += nonUnique*JAZZ_VALUES[jazzTier-1][0]*40; // real Jazz payoff
+  if (jazzTier && JZ()!=="none") { // real Jazz payoff: team average, with the extra that Jazz champions get at 4
+    const extra = (JAZZ_UNIT_MULT[jazzTier-1]-1) * Math.min(1, jazzCount/teamSize());
+    s += nonUnique*JAZZ_VALUES[jazzTier-1][0]*40*(1+extra);
+  }
   const cneed = S.collab ? S.collabNeed : 0;
   if (cneed && collabCount < cneed) s -= 5000*(cneed-collabCount);
   return s;

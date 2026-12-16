@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=20261216a">
+<link rel="stylesheet" href="css/styles.css?v=20261216b">
 </head>
 <body data-page="comps">
 <div class="app">
@@ -16,7 +16,7 @@
       <div>
         <nav class="pages" aria-label="Pages"><a href="index.html" aria-current="page">Comp Builder</a><a href="ladder.html">Trait Ladder</a></nav>
         <h1>TFT Set 19 <span>Comp Builder</span></h1>
-        <p class="sub">Prismatic Tour · patch 19.1 (Dec 8 update) · finds boards that turn on the most traits</p>
+        <p class="sub">Prismatic Tour · patch 19.2 (Dec 16) · finds boards that turn on the most traits</p>
       </div>
       <div class="head-actions">
         <button class="ghost" id="helpOpen" type="button" aria-haspopup="dialog" aria-controls="help">How to use</button>
@@ -118,10 +118,10 @@
     </section>
 
     <footer>
-      Unofficial fan tool. Data from community trackers (tft.ninja, tftraits) for patch 19.1 with the Dec 2 and Dec 8 updates (Nasus, Renata Glasc, Galio and Syndra no longer need unlocking). Values may change with patches.
+      Unofficial fan tool. Data from community trackers (tft.ninja, tftraits) and Riot's patch notes, up to date for patch 19.2 (Dec 16, 2026). Values may change with patches.
       Simplifications: K/DA is counted by units, not total star level. Unlock conditions other than level are assumed met. Baron Nashor takes 2 slots and only appears when locked.
-      Champion art: Set 19 portraits from tft.ninja; item icons from Riot Data Dragon; both saved in the art folder. Items: each comp gets builds for its two highest-cost carries and its main tank. Builds are each unit's most-played full item set on tactics.tools from games played Dec 8–10, 2026 (after the Dec 8 update); units with too few games use their top single items. Dashed items are general picks for the role where no match data exists yet. Emblems go on other units when possible so carries keep 3 item slots.
-      Jazz text: “For each active trait (except uniques), your team gains bonus Health and Damage Amp.” Jazz champions get 150% more from it.
+      Champion art: Set 19 portraits from tft.ninja; item icons from Riot Data Dragon; both saved in the art folder. Items: each comp gets builds for its two highest-cost carries and its main tank. Builds are each unit's most-played full item set on tactics.tools from games played Dec 8–10, 2026 (patch 19.1, until there are enough 19.2 games); units with too few games use their top single items. Dashed items are general picks for the role where no match data exists yet. Emblems go on other units when possible so carries keep 3 item slots.
+      Jazz text: “For each active trait (except uniques), your team gains bonus Health and Damage Amp.” At Jazz 4, Jazz champions get 50% more from it.
     </footer>
   </main>
 </div>
@@ -154,7 +154,7 @@
     <dl class="defs">
       <dt>Level and extra team slots</dt><dd>Your board size. Add a slot for each Crown, Cape, Shield or slot augment you have (up to 3).</dd>
       <dt>Spare Spatula / Frying Pan</dt><dd>The builder crafts them into whichever emblem makes the best board (Spatula makes origin emblems, Pan makes class emblems) and shows the recipe on the comp.</dd>
-      <dt>Jazz</dt><dd>Exclude, Best, or exactly 2, 3 or 4 Jazz. Jazz gives your team Health and Damage Amp for each active non-unique trait.</dd>
+      <dt>Jazz</dt><dd>Exclude, Best, or exactly 2, 3 or 4 Jazz. Jazz gives your team Health and Damage Amp for each active non-unique trait; at 4, the Jazz champions get 50% more.</dd>
       <dt>Smeech</dt><dd>Auto, Include or Exclude. Smeech needs level 9 and 9 active traits to unlock.</dd>
       <dt>Collab</dt><dd>Pick this game's Collab group, and aim for Collab 3 or 5 if you want it.</dd>
       <dt>Playstyle and Priority</dt><dd>Reroll, Fast 8 or Fast 9 (Auto follows your level). Priority slides from more traits to a stronger board.</dd>
@@ -191,9 +191,9 @@
   </div>
 </dialog>
 
-<script src="js/data.js?v=20261216a"></script>
-<script src="js/art.js?v=20261216a"></script>
-<script src="js/engine.js?v=20261216a"></script>
-<script src="js/ui.js?v=20261216a"></script>
+<script src="js/data.js?v=20261216b"></script>
+<script src="js/art.js?v=20261216b"></script>
+<script src="js/engine.js?v=20261216b"></script>
+<script src="js/ui.js?v=20261216b"></script>
 </body>
 </html>
