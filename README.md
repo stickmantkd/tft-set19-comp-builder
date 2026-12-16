@@ -18,6 +18,10 @@ To use it offline, download this repository and open `index.html` in any browser
 
 Newest first. The full developer change log is in [HISTORY.md](HISTORY.md).
 
+### Dec 17, 2026
+- Level by level plans now follow **Realistic shop odds** instead of fixed limits per unit cost: hard-to-find units only when they're worth it, and strictest at low levels. Level 8 boards use at most two 5-costs.
+- Cheap units you already bought can stay in the plan at higher levels.
+
 ### Dec 16, 2026
 - Faded units in the Champion pool now say why you can't use them, like "Needs Lv 10" on Sona.
 - Updated for **patch 19.2**: at Jazz 4, Jazz champions now get 50% more Health and Damage Amp, and the builder counts it.

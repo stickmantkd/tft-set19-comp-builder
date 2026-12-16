@@ -63,3 +63,10 @@ What was built, in order, with the user's request behind each change. The whole 
 - `overflow-x:clip` on `body` too, so focus or scripted scrolling can't shift the page sideways.
 - Patch 19.2: `JAZZ_UNIT_MULT` is now per tier ([1, 1, 1.5]); the old flat 2.5 came from the Dig on This augment text, not the trait. The Jazz 4 extra is in the score, weighted by the share of Jazz units. No other 19.2 change touches the data. Item builds still 19.1.
 - Champion pool: faded units show a short reason (`whyNot(u)` in engine.js, mirrors `eligible`), after Sona looked broken at level 9.
+- Ladder climb: caps now use the best odds up to each level (they wrongly limited 1- and 2-costs from level 7); collapsible "Unit limits per level" table in the popup, generated from `climbCaps`.
+
+## 2026-12-17
+- Ladder climb limits loosened ("loosen the restriction"): the odds formula is replaced by the `CLIMB_LIMITS` table. Lv5 three 3-costs, Lv6 one 4-cost, Lv7 two, Lv8 two 5-costs (user's number), Lv9 three; Lv4 unchanged.
+- Ladder climb also uses shop odds (`climbOdds`) under the `CLIMB_LIMITS` maximums, when Realistic shop odds is on.
+- Ladder climb: `CLIMB_LIMITS` and the limits table removed again at the user's request; shop odds alone decide, with `CLIMB_ODDS_W` raised before level 8 so level 4 boards don't get two 3-costs.
+- Ladder climb: at most two 5-costs at level 8 (`CLIMB_MAX5`, user's number) and lighter odds there (weight 8) so plans can actually hold 5-costs they keep.

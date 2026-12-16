@@ -317,7 +317,7 @@ function climbHTML(climb){
       <div class="cl-body"><div class="cl-moves">${moves}</div><div class="cl-units">${units}</div></div>
       <div class="cl-tr"><b>${st.traits}</b><span>traits</span>${steps}</div></li>`;
   }).join("");
-  return `<section class="climb"><h3 class="climb-h"><span class="craft-lbl">Level by level</span><span class="muted">Boards to play on the way up, using only what the shop realistically gives you at each level: one 3-cost at level 4, two at 5–6, no 4-costs before 8.</span></h3><ol class="climb-list">${rows}</ol></section>`;
+  return `<section class="climb"><h3 class="climb-h"><span class="craft-lbl">Level by level</span><span class="muted">Boards to play on the way up${S.odds?", favoring units the shop shows often at each level":""}.</span></h3><ol class="climb-list">${rows}</ol></section>`;
 }
 /* ladder page: step reached and distance to the next reward, as a row stat */
 function ladderStat(ev){

@@ -2,7 +2,7 @@
 
 The living part of the project notes: update it after every meaningful change (see "Keeping docs up to date" in [CLAUDE.md](CLAUDE.md)). Stable, core information stays in CLAUDE.md.
 
-**Last updated:** 2026-12-16
+**Last updated:** 2026-12-17
 
 ## Where it lives
 
@@ -40,10 +40,10 @@ The living part of the project notes: update it after every meaningful change (s
 
 Newest first; full list in [HISTORY.md](HISTORY.md).
 
-- Champion pool: faded units show the reason (`whyNot`), e.g. "Needs Lv 10" on Sona. Asset version `20261216c`.
+- Level by level: no fixed limits per cost (removed at the user's request); shop odds decide (`climbOdds`, follows `S.odds`, stronger before level 8, lighter at 8). One exception the user asked for: at most two 5-costs at level 8 (`CLIMB_MAX5`). Asset version `20261217d`.
+- Champion pool: faded units show the reason (`whyNot`), e.g. "Needs Lv 10" on Sona.
 - Patch 19.2: Jazz 4 gives Jazz champions 50% more; removed the wrong ×2.5 (it was the Dig on This augment).
 - Board tier (S–D) shown in comp rows.
-- Level by level climb made realistic: per-level cost caps (one 3-cost at Lv4, two at Lv5–6, no 4-costs before Lv8).
 - Trait Ladder page: Level by level climb (board per level with add / sell).
 - Trait Ladder moved to its own page, `ladder.html`.
 - Fixed sideways scrolling on wide screens (edge tooltips open inward).
