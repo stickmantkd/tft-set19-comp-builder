@@ -73,3 +73,4 @@ What was built, in order, with the user's request behind each change. The whole 
 
 ## 2026-12-18
 - Dec 18 mid-patch (Riot's 19.2 page): Annie shield 325/375/525 → 300/350/475 AP, Jax empowered attack 200/300/480 → 190/285/450 AP; bug fix: Smeech counts R&B toward his unlock again (the builder already counts R&B as a non-unique trait). No data changes; patch labels updated.
+- Item builds refreshed from tactics.tools (patch 19.2, games Dec 15–17): 81 most-played trios, 11 units under 30 trio games use top single items from tactics.tools stats, Ahri and Seraphine keep 19.1 builds (no unit page data). Role conflicts: Nunu and Rakan use their most-played tank trio; Elise and True Damage Akali changed to AP (all top trios AP). Baron Nashor stays on general picks. 33 builds changed.

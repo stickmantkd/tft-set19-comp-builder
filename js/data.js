@@ -176,58 +176,61 @@ Elise,Karthus,Qiyana,K'Sante,Ahri
 `.trim().split("\n").map(l=>l.split(","));
 
 /* ---------- ITEMS ----------
-   Builds: most-played completed-item trio per unit on tactics.tools (ranked, games Dec 8-10 2026, after the Dec 8 update).
-   Units with under 30 full-build games (or no trio data) use their top individual items from the tactics.tools grid (Diamond+, 19.1d).
+   Builds: most-played completed-item trio per unit on tactics.tools (ranked, patch 19.2, games Dec 15-17 2026).
+   Units with under 30 full-build games use their top single 19.2 items from tactics.tools stats.
+   Ahri and Seraphine have no tactics.tools data: they keep their 19.1 builds.
+   When the top trio contradicts the unit's role, the most-played trio that fits the role is used (Nunu, Rakan);
+   Elise and True Damage Akali became AP because all their top trios are AP.
    Empty/short builds are topped up with general picks for the role and shown as such. Roles are our own read of each kit and its items. */
 const BUILDS_RAW = `
-Elise|tank|Bloodthirster,Striker's Flail,Warmog's Armor
-Gnar|AD|Red Buff,Kraken's Fury,Hextech Gunblade
-Katarina|AP|Edge of Night
-Kayn|AD|Edge of Night,Titan's Resolve,Infinity Edge
-Kennen|AP|Jeweled Gauntlet,Hand of Justice,Striker's Flail
+Elise|AP|Jeweled Gauntlet,Hand of Justice,Striker's Flail
+Gnar|AD|Red Buff,Last Whisper,Kraken's Fury
+Katarina|AP|Edge of Night,Striker's Flail,Rabadon's Deathcap
+Kayn|AD|Sterak's Gage,Infinity Edge,Hand of Justice
+Kennen|AP|Edge of Night,Jeweled Gauntlet,Hand of Justice
 Kobuko|tank|Spirit Visage,Gargoyle Stoneplate,Gargoyle Stoneplate
 Lillia|tank|Bloodthirster,Titan's Resolve,Archangel's Staff
 Neeko|AP|Spear of Shojin,Jeweled Gauntlet,Striker's Flail
 Olaf|AD|Infinity Edge,Guinsoo's Rageblade,Kraken's Fury
 Sett|AD|Infinity Edge,Hand of Justice,Striker's Flail
-Taric|tank|Warmog's Armor,Thief's Gloves
-Varus|AD|Last Whisper,Infinity Edge,Spear of Shojin
-Yunara|AD|Kraken's Fury,Guinsoo's Rageblade,Last Whisper
+Taric|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
+Varus|AD|Red Buff,Infinity Edge,Spear of Shojin
+Yunara|AD|Striker's Flail,Hextech Gunblade,Kraken's Fury
 Ziggs|AP|Guinsoo's Rageblade,Jeweled Gauntlet,Striker's Flail
-Zoe|AP|Rabadon's Deathcap,Void Staff,Spear of Shojin
-Annie|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
+Zoe|AP|Spear of Shojin,Rabadon's Deathcap,Striker's Flail
+Annie|tank|Crownguard,Gargoyle Stoneplate,Gargoyle Stoneplate
 Ashe|AD|Deathblade,Infinity Edge,Last Whisper
-Camille|AD|Infinity Edge,Edge of Night,Sterak's Gage
+Camille|AD|Infinity Edge,Giant Slayer,Titan's Resolve
 Ezreal|AD|Infinity Edge,Blue Buff,Striker's Flail
 Gragas|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
-Illaoi|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
+Illaoi|tank|Protector's Vow,Protector's Vow,Protector's Vow
 Jax|AD|Spear of Shojin,Bloodthirster,Titan's Resolve
 Karthus|AP|Spear of Shojin,Jeweled Gauntlet,Striker's Flail
-Lucian|AD|Giant Slayer,Striker's Flail,Infinity Edge
+Lucian|AD|Spear of Shojin,Infinity Edge,Last Whisper
 Lulu|util|Spear of Shojin,Archangel's Staff,Blue Buff
-Lux|AP|Red Buff,Spear of Shojin,Hextech Gunblade
+Lux|AP|Striker's Flail,Hextech Gunblade,Rabadon's Deathcap
 Nasus|tank|Crownguard,Spirit Visage,Warmog's Armor
-Qiyana|AD|Deathblade,Edge of Night,Hand of Justice
+Qiyana|AD|Edge of Night,Hand of Justice,Hand of Justice
 Renata Glasc|util|Hextech Gunblade,Archangel's Staff,Blue Buff
 Renekton|tank|Sterak's Gage,Infinity Edge,Hand of Justice
-Samira|AD|Spear of Shojin,Infinity Edge,Last Whisper
+Samira|AD|Spear of Shojin,Red Buff,Last Whisper
 Seraphine|AP|Void Staff,Spear of Shojin,Rabadon's Deathcap
-Tristana|AD|Last Whisper,Kraken's Fury,Giant Slayer
+Tristana|AD|Kraken's Fury,Hextech Gunblade,Giant Slayer
 Amumu|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
-Bard|util|Spear of Shojin,Jeweled Gauntlet,Striker's Flail
+Bard|util|Spear of Shojin,Void Staff,Morellonomicon
 Braum|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
 Briar|AD|Bloodthirster,Sterak's Gage,Titan's Resolve
 Draven|AD|Spear of Shojin,Infinity Edge,Last Whisper
 Ekko|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
-Evelynn|AP|Spear of Shojin,Jeweled Gauntlet,Striker's Flail
+Evelynn|AP|Nashor's Tooth,Rabadon's Deathcap,Striker's Flail
 Galio|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
-K'Sante|tank|Spirit Visage,Gargoyle Stoneplate,Warmog's Armor
+K'Sante|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
 Kai'Sa|AD|Guinsoo's Rageblade,Kraken's Fury,Last Whisper
 Malzahar|AP|Rabadon's Deathcap,Jeweled Gauntlet,Striker's Flail
 Senna|AD|Spear of Shojin,Spear of Shojin,Infinity Edge
 Swain|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
-Syndra|AP|Last Whisper,Giant Slayer,Hextech Gunblade
-Tibbers|tank|Warmog's Armor,Thief's Gloves,Sterak's Gage
+Syndra|AP|Nashor's Tooth,Jeweled Gauntlet,Striker's Flail
+Tibbers|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
 Viego|AD|Edge of Night,Infinity Edge,Hand of Justice
 Ahri|AP|Striker's Flail,Spear of Shojin,Rabadon's Deathcap
 Alistar|tank|Protector's Vow,Protector's Vow,Protector's Vow
@@ -249,24 +252,24 @@ Xayah|AD|Spear of Shojin,Infinity Edge,Last Whisper
 Yasuo|AD|Edge of Night,Infinity Edge,Hand of Justice
 Yone|AD|Edge of Night,Infinity Edge,Hand of Justice
 Yorick|tank|Spirit Visage,Gargoyle Stoneplate,Warmog's Armor
-Yuumi|util|Spear of Shojin,Rabadon's Deathcap,Jeweled Gauntlet
+Yuumi|util|Spear of Shojin,Void Staff,Morellonomicon
 Zac|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
-Akali (K/DA)|AD|Giant Slayer,Spear of Shojin,Edge of Night
-Akali (True Damage)|AD|Giant Slayer,Void Staff,Hextech Gunblade
+Akali (K/DA)|AD|Bloodthirster,Spear of Shojin,Sterak's Gage
+Akali (True Damage)|AP|Edge of Night,Jeweled Gauntlet,Hand of Justice
 Aphelios|AD|Infinity Edge,Guinsoo's Rageblade,Last Whisper
 Dr. Mundo|tank|Spirit Visage,Gargoyle Stoneplate,Warmog's Armor
-Gwen|AP|Rabadon's Deathcap,Void Staff,Edge of Night
-Janna|util|Red Buff,Spear of Shojin,Nashor's Tooth
-Lee Sin|AD|Edge of Night,Sterak's Gage,Hextech Gunblade
+Gwen|AP|Morellonomicon,Jeweled Gauntlet,Hand of Justice
+Janna|util|Spear of Shojin,Void Staff,Morellonomicon
+Lee Sin|AD|Bloodthirster,Sterak's Gage,Titan's Resolve
 Miss Fortune|AD|Spear of Shojin,Infinity Edge,Last Whisper
 Mordekaiser|AD|Edge of Night,Bloodthirster,Guinsoo's Rageblade
 Nidalee|AP|Spear of Shojin,Jeweled Gauntlet,Striker's Flail
 Nunu & Willump|tank|Gargoyle Stoneplate,Sunfire Cape,Thief's Gloves
 Pyke|AD|Edge of Night,Sterak's Gage,Hand of Justice
 Rell|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
-Taliyah|AP|Spear of Shojin,Jeweled Gauntlet,Striker's Flail
+Taliyah|AP|Spear of Shojin,Rabadon's Deathcap,Jeweled Gauntlet
 Teemo|AP|Spear of Shojin,Jeweled Gauntlet,Striker's Flail
-Twisted Fate|AP|Guinsoo's Rageblade,Jeweled Gauntlet,Striker's Flail
+Twisted Fate|AP|Guinsoo's Rageblade,Void Staff,Jeweled Gauntlet
 Vi|AD|Bloodthirster,Sterak's Gage,Titan's Resolve
 Vladimir|AP|Morellonomicon,Blue Buff,Adaptive Helm
 Zeri|AD|Spear of Shojin,Infinity Edge,Last Whisper
