@@ -179,20 +179,22 @@ Elise,Karthus,Qiyana,K'Sante,Ahri
    Builds: most-played completed-item trio per unit on tactics.tools (ranked, patch 19.2, games Dec 15-17 2026).
    Units with under 30 full-build games use their top single 19.2 items from tactics.tools stats.
    Ahri and Seraphine have no tactics.tools data: they keep their 19.1 builds.
+   Hero augment units (Elise, Kennen, Lillia, Olaf, Sett, Renekton) get their most-played tank trio: their top trios are
+   the hero augment's carry builds, which most games don't have. Annie's hero augment builds are tanky already.
    When the top trio contradicts the unit's role, the most-played trio that fits the role is used (Nunu, Rakan);
-   Elise and True Damage Akali became AP because all their top trios are AP.
+   True Damage Akali became AP because all her top trios are AP.
    Empty/short builds are topped up with general picks for the role and shown as such. Roles are our own read of each kit and its items. */
 const BUILDS_RAW = `
-Elise|AP|Jeweled Gauntlet,Hand of Justice,Striker's Flail
+Elise|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
 Gnar|AD|Red Buff,Last Whisper,Kraken's Fury
 Katarina|AP|Edge of Night,Striker's Flail,Rabadon's Deathcap
 Kayn|AD|Sterak's Gage,Infinity Edge,Hand of Justice
-Kennen|AP|Edge of Night,Jeweled Gauntlet,Hand of Justice
+Kennen|tank|Gargoyle Stoneplate,Sunfire Cape,Thief's Gloves
 Kobuko|tank|Spirit Visage,Gargoyle Stoneplate,Gargoyle Stoneplate
-Lillia|tank|Bloodthirster,Titan's Resolve,Archangel's Staff
+Lillia|tank|Gargoyle Stoneplate,Sunfire Cape,Thief's Gloves
 Neeko|AP|Spear of Shojin,Jeweled Gauntlet,Striker's Flail
-Olaf|AD|Infinity Edge,Guinsoo's Rageblade,Kraken's Fury
-Sett|AD|Infinity Edge,Hand of Justice,Striker's Flail
+Olaf|tank|Gargoyle Stoneplate,Sunfire Cape,Thief's Gloves
+Sett|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
 Taric|tank|Crownguard,Spirit Visage,Gargoyle Stoneplate
 Varus|AD|Red Buff,Infinity Edge,Spear of Shojin
 Yunara|AD|Striker's Flail,Hextech Gunblade,Kraken's Fury
@@ -212,7 +214,7 @@ Lux|AP|Striker's Flail,Hextech Gunblade,Rabadon's Deathcap
 Nasus|tank|Crownguard,Spirit Visage,Warmog's Armor
 Qiyana|AD|Edge of Night,Hand of Justice,Hand of Justice
 Renata Glasc|util|Hextech Gunblade,Archangel's Staff,Blue Buff
-Renekton|tank|Sterak's Gage,Infinity Edge,Hand of Justice
+Renekton|tank|Spirit Visage,Gargoyle Stoneplate,Warmog's Armor
 Samira|AD|Spear of Shojin,Red Buff,Last Whisper
 Seraphine|AP|Void Staff,Spear of Shojin,Rabadon's Deathcap
 Tristana|AD|Kraken's Fury,Hextech Gunblade,Giant Slayer

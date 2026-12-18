@@ -19,7 +19,7 @@ To use it offline, download this repository and open `index.html` in any browser
 Newest first. The full developer change log is in [HISTORY.md](HISTORY.md).
 
 ### Dec 18, 2026
-- **Item builds refreshed** from patch 19.2 games: 33 units have a new build. Elise and True Damage Akali are now treated as AP carries, because that's what players build on them.
+- **Item builds refreshed** from patch 19.2 games: 33 units have a new build. True Damage Akali is now treated as an AP carry, because that's what players build on her. Units with a hero augment (Elise, Kennen, Lillia, Olaf, Sett, Renekton) get tank builds, because their most-played builds are the augment's carry builds.
 - Checked the **Dec 18 mid-patch update** (Annie and Jax nerfs, bug fixes). It changes nothing the builder uses, so comps stay the same.
 
 ### Dec 17, 2026

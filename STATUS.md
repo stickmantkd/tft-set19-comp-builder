@@ -14,7 +14,7 @@ The living part of the project notes: update it after every meaningful change (s
 
 - Patch 19.2 with the Dec 18 mid-patch update (Annie shield and Jax damage nerfs, bug fixes incl. Smeech counting R&B again; nothing the builder models). 19.2 (Dec 16, official notes checked): only Jazz 4 changed for this tool; costs, traits, breakpoints, unlocks and shop odds are the same. Jazz team values 1/1, 1.5/1.5, 2/1.75 confirmed on 19.2 trackers (seemeta); op.gg still shows older ones.
 - Unlocks: Nasus, Renata Glasc, Galio, Syndra are normal shop units; 32 unlockables remain. Sources: TFT wiki, tft-boost, the user's in-game check.
-- Item builds: tactics.tools Item Trios, patch 19.2 games Dec 15–17 (81 trios, 11 top single items, Ahri and Seraphine kept from 19.1: no tactics.tools data). Roles: Elise and True Damage Akali now AP.
+- Item builds: tactics.tools Item Trios, patch 19.2 games Dec 15–17 (81 trios, 11 top single items, Ahri and Seraphine kept from 19.1: no tactics.tools data). Roles: True Damage Akali now AP; hero augment units (Elise, Kennen, Lillia, Olaf, Sett, Renekton) use their most-played tank trio, since their top trios are the augment's carry builds; Annie unchanged (already tank).
 - Shop odds: tftflow, TFT Academy, MetaTFT. Trait Ladder rewards: tftraits (approximate).
 - Team Planner ids: Blitz. Champion art: tft.ninja. Item and emblem icons: Riot Data Dragon.
 
@@ -40,6 +40,7 @@ The living part of the project notes: update it after every meaningful change (s
 
 Newest first; full list in [HISTORY.md](HISTORY.md).
 
+- Hero augment units back to tank builds: Elise, Kennen, Lillia, Olaf, Sett, Renekton (their top builds were the augment's carry builds; Kennen, Olaf, Sett also change role to tank). Asset version `20261218b`.
 - Item builds refreshed from 19.2 games (33 changed; Elise, True Damage Akali → AP). Asset version `20261218a`.
 - Dec 18 mid-patch checked: no data changes, labels updated.
 - Level by level: no fixed limits per cost (removed at the user's request); shop odds decide (`climbOdds`, follows `S.odds`, stronger before level 8, lighter at 8). One exception the user asked for: at most two 5-costs at level 8 (`CLIMB_MAX5`). Asset version `20261217d`.
