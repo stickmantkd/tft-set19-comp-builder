@@ -70,3 +70,6 @@ What was built, in order, with the user's request behind each change. The whole 
 - Ladder climb also uses shop odds (`climbOdds`) under the `CLIMB_LIMITS` maximums, when Realistic shop odds is on.
 - Ladder climb: `CLIMB_LIMITS` and the limits table removed again at the user's request; shop odds alone decide, with `CLIMB_ODDS_W` raised before level 8 so level 4 boards don't get two 3-costs.
 - Ladder climb: at most two 5-costs at level 8 (`CLIMB_MAX5`, user's number) and lighter odds there (weight 8) so plans can actually hold 5-costs they keep.
+
+## 2026-12-18
+- Dec 18 mid-patch (Riot's 19.2 page): Annie shield 325/375/525 → 300/350/475 AP, Jax empowered attack 200/300/480 → 190/285/450 AP; bug fix: Smeech counts R&B toward his unlock again (the builder already counts R&B as a non-unique trait). No data changes; patch labels updated.

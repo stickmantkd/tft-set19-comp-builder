@@ -6,7 +6,7 @@ A fast team-comp finder for **Teamfight Tactics Set 19 "Prismatic Tour"**, built
 
 Pick your level, emblems and options, press **Build comps**, and get 6 different boards that activate as many traits as possible while still being playable. Copy any board straight into the in-game Team Planner.
 
-Data: patch 19.2 (Dec 16). Item builds are still from 19.1 games.
+Data: patch 19.2 with the Dec 18 update. Item builds are still from 19.1 games.
 
 ## How to use
 
@@ -17,6 +17,9 @@ To use it offline, download this repository and open `index.html` in any browser
 ## Patch notes
 
 Newest first. The full developer change log is in [HISTORY.md](HISTORY.md).
+
+### Dec 18, 2026
+- Checked the **Dec 18 mid-patch update** (Annie and Jax nerfs, bug fixes). It changes nothing the builder uses, so comps stay the same.
 
 ### Dec 17, 2026
 - Level by level plans now follow **Realistic shop odds** instead of fixed limits per unit cost: hard-to-find units only when they're worth it, and strictest at low levels. Level 8 boards use at most two 5-costs.

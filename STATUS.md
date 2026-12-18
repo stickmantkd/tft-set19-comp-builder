@@ -2,7 +2,7 @@
 
 The living part of the project notes: update it after every meaningful change (see "Keeping docs up to date" in [CLAUDE.md](CLAUDE.md)). Stable, core information stays in CLAUDE.md.
 
-**Last updated:** 2026-12-17
+**Last updated:** 2026-12-18
 
 ## Where it lives
 
@@ -12,7 +12,7 @@ The living part of the project notes: update it after every meaningful change (s
 
 ## Game data
 
-- Patch 19.2 (Dec 16, official notes checked): only Jazz 4 changed for this tool; costs, traits, breakpoints, unlocks and shop odds are the same. Jazz team values 1/1, 1.5/1.5, 2/1.75 confirmed on 19.2 trackers (seemeta); op.gg still shows older ones.
+- Patch 19.2 with the Dec 18 mid-patch update (Annie shield and Jax damage nerfs, bug fixes incl. Smeech counting R&B again; nothing the builder models). 19.2 (Dec 16, official notes checked): only Jazz 4 changed for this tool; costs, traits, breakpoints, unlocks and shop odds are the same. Jazz team values 1/1, 1.5/1.5, 2/1.75 confirmed on 19.2 trackers (seemeta); op.gg still shows older ones.
 - Unlocks: Nasus, Renata Glasc, Galio, Syndra are normal shop units; 32 unlockables remain. Sources: TFT wiki, tft-boost, the user's in-game check.
 - Item builds: tactics.tools Item Trios, games from Dec 8–10 (19.1). Refresh once 19.2 has enough games.
 - Shop odds: tftflow, TFT Academy, MetaTFT. Trait Ladder rewards: tftraits (approximate).
@@ -40,6 +40,7 @@ The living part of the project notes: update it after every meaningful change (s
 
 Newest first; full list in [HISTORY.md](HISTORY.md).
 
+- Dec 18 mid-patch checked: no data changes, labels updated.
 - Level by level: no fixed limits per cost (removed at the user's request); shop odds decide (`climbOdds`, follows `S.odds`, stronger before level 8, lighter at 8). One exception the user asked for: at most two 5-costs at level 8 (`CLIMB_MAX5`). Asset version `20261217d`.
 - Champion pool: faded units show the reason (`whyNot`), e.g. "Needs Lv 10" on Sona.
 - Patch 19.2: Jazz 4 gives Jazz champions 50% more; removed the wrong ×2.5 (it was the Dig on This augment).
