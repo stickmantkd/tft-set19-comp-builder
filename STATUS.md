@@ -2,12 +2,13 @@
 
 The living part of the project notes: update it after every meaningful change (see "Keeping docs up to date" in [CLAUDE.md](CLAUDE.md)). Stable, core information stays in CLAUDE.md.
 
-**Last updated:** 2026-12-18
+**Last updated:** 2026-12-24
 
 ## Where it lives
 
 - Repository: https://github.com/stickmantkd/tft-set19-comp-builder (public, branch `main`, remote `origin`). GitHub account `stickmantkd`; `gh` is logged in.
 - Live site: https://stickmantkd.github.io/tft-set19-comp-builder/ and the Trait Ladder page at `…/ladder.html` (GitHub Pages from `main` / root; redeploys about 1–2 minutes after a push).
+- README picture: `.github/workflows/screenshot.yml` retakes it after a push to `main` that changes the site (script `.github/screenshot.mjs`, fixed random seed) and saves it as `builder.jpg` on the separate `screenshot` branch. https://stickmantkd.github.io shows the README's first image, so keep it first.
 - Git history: rebuilt from the build session, one commit per request with its original date and the request quoted.
 
 ## Game data
@@ -40,6 +41,7 @@ The living part of the project notes: update it after every meaningful change (s
 
 Newest first; full list in [HISTORY.md](HISTORY.md).
 
+- Automatic README screenshot (GitHub Action). No site changes.
 - Hero augment units back to tank builds: Elise, Kennen, Lillia, Olaf, Sett, Renekton (their top builds were the augment's carry builds; Kennen, Olaf, Sett also change role to tank). Asset version `20261218b`.
 - Item builds refreshed from 19.2 games (33 changed; Elise, True Damage Akali → AP). Asset version `20261218a`.
 - Dec 18 mid-patch checked: no data changes, labels updated.

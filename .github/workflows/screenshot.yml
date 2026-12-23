@@ -1,0 +1,40 @@
+name: Screenshot
+
+# Retakes the README picture when the site changes. The picture lives alone on the
+# "screenshot" branch, so main gets no automatic commits.
+on:
+  push:
+    branches: [main]
+    paths: [index.html, 'css/**', 'js/**', 'art/**', .github/screenshot.mjs, .github/workflows/screenshot.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: screenshot
+  cancel-in-progress: true
+
+jobs:
+  screenshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Take the picture
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.66.1
+          mkdir -p "$RUNNER_TEMP/shot"
+          node .github/screenshot.mjs "$RUNNER_TEMP/shot/builder.jpg"
+      - name: Save it if it changed
+        run: |
+          if git fetch --depth 1 origin screenshot && git show FETCH_HEAD:builder.jpg | cmp -s - "$RUNNER_TEMP/shot/builder.jpg"; then
+            echo "No change"
+            exit 0
+          fi
+          blob=$(git hash-object -w "$RUNNER_TEMP/shot/builder.jpg")
+          tree=$(printf '100644 blob %s\tbuilder.jpg\n' "$blob" | git mktree)
+          export GIT_AUTHOR_NAME='github-actions[bot]' GIT_AUTHOR_EMAIL='41898282+github-actions[bot]@users.noreply.github.com'
+          export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+          commit=$(git commit-tree "$tree" -m "Update screenshot")
+          git push --force origin "$commit:refs/heads/screenshot"

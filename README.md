@@ -6,6 +6,8 @@ A fast team-comp finder for **Teamfight Tactics Set 19 "Prismatic Tour"**, built
 
 Pick your level, emblems and options, press **Build comps**, and get 6 different boards that activate as many traits as possible while still being playable. Copy any board straight into the in-game Team Planner.
 
+![Six suggested boards with their traits, cost and tier](https://raw.githubusercontent.com/stickmantkd/tft-set19-comp-builder/screenshot/builder.jpg)
+
 Data: patch 19.2 with the Dec 18 update, item builds from 19.2 games.
 
 ## How to use
