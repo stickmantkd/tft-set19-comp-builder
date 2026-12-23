@@ -8,7 +8,7 @@ The living part of the project notes: update it after every meaningful change (s
 
 - Repository: https://github.com/stickmantkd/tft-set19-comp-builder (public, branch `main`, remote `origin`). GitHub account `stickmantkd`; `gh` is logged in.
 - Live site: https://stickmantkd.github.io/tft-set19-comp-builder/ and the Trait Ladder page at `…/ladder.html` (GitHub Pages from `main` / root; redeploys about 1–2 minutes after a push).
-- README picture: `.github/workflows/screenshot.yml` retakes it after a push to `main` that changes the site (script `.github/screenshot.mjs`, fixed random seed) and saves it as `builder.jpg` on the separate `screenshot` branch. https://stickmantkd.github.io shows the README's first image, so keep it first.
+- README picture: `.github/workflows/screenshot.yml` retakes it after a push to `main` that changes the site (script `.github/screenshot.mjs`, fixed random seed; shows the filters with an example set, then the first three boards) and saves it as `builder.jpg` on the separate `screenshot` branch. https://stickmantkd.github.io shows the README's first image, so keep it first.
 - Git history: rebuilt from the build session, one commit per request with its original date and the request quoted.
 
 ## Game data

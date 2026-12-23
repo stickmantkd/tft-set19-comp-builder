@@ -77,4 +77,4 @@ What was built, in order, with the user's request behind each change. The whole 
 - Hero augment units set to their most-played 19.2 tank trio: the user pointed out Elise's AP trios come from her hero augment, then asked to check the rest. Hero augments (Blitz list): Elise, Kennen, Lillia, Olaf, Sett, Annie, Renekton. Elise and Sett → Crownguard, Spirit Visage, Gargoyle Stoneplate; Kennen, Lillia, Olaf → Gargoyle Stoneplate, Sunfire Cape, Thief's Gloves; Renekton → Spirit Visage, Gargoyle Stoneplate, Warmog's Armor. Kennen (AP), Olaf and Sett (AD) now tank. Annie unchanged (her builds are tank).
 
 ## 2026-12-24
-- **Automatic README screenshot** ("Automatic screenshot"): a GitHub Action presses Build comps after each site change and saves the picture on the `screenshot` branch, so `main` gets no automatic commits.
+- **Automatic README screenshot** ("Automatic screenshot"): a GitHub Action sets a few example filters and presses Build comps after each site change and saves the picture on the `screenshot` branch, so `main` gets no automatic commits.
